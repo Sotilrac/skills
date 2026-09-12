@@ -40,7 +40,7 @@ Also check the source material for anything that is a number series, a compariso
    cp ${CLAUDE_SKILL_DIR}/template/build.mjs .
    node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs fonts "Instrument Serif:400,400i" "IBM Plex Sans:400,600" > fonts.json   # only if not using system stacks
    ```
-4. **Write the generator, not the JSON.** A fresh document omits `docId` and `collab`; the app mints both on first open. Edit `build.mjs`: define the palette, the type presets and the layout helpers first (the chassis), then instantiate each slide against them. Hand-writing element JSON for a dozen slides means a thousand lines of repeated fields and drifting styles; a generator keeps every `h2` identical and every id deterministic. For a two-slide edit to an existing deck, editing the extracted JSON directly is fine.
+4. **Write the generator instead of the JSON.** A fresh document omits `docId` and `collab`; the app mints both on first open. Edit `build.mjs`: define the palette, the type presets and the layout helpers first (the chassis), then instantiate each slide against them. Hand-writing element JSON for a dozen slides means a thousand lines of repeated fields and drifting styles; a generator keeps every `h2` identical and every id deterministic. For a two-slide edit to an existing deck, editing the extracted JSON directly is fine.
 5. **Build, splice, check.**
    ```bash
    node build.mjs > doc.json
@@ -100,12 +100,12 @@ Motion is signal, like color. Morph where the same thing carries across slides, 
 
 ## Consistency discipline
 
-- **Presets, not per-element styling.** Every title, body block, eyebrow, stat and footnote comes from one helper in the generator. If two elements share a purpose they share a helper; if you have typed the same `fontSize`/`color`/`lineHeight` twice by hand, extract it.
-- **Same shape, same layout helper.** Four three-column slides use one `threeCol()` call each, not four hand-laid grids. Differences live in the content.
+- **Presets instead of per-element styling.** Every title, body block, eyebrow, stat and footnote comes from one helper in the generator. If two elements share a purpose they share a helper; if you have typed the same `fontSize`/`color`/`lineHeight` twice by hand, extract it.
+- **Same shape, same layout helper.** Four three-column slides use one `threeCol()` call each instead of four hand-laid grids. Differences live in the content.
 - **Stable ids for chrome.** Deck title, section label, page number: give them the same id on every slide so they morph in place instead of blinking. Slide ids `s01`, `s02`, ... and element ids `s03-title`, `s03-body` for slide-local content; `chrome-page`, `chrome-title` for the shared furniture.
-- **Variation is signal, not decoration.** A light background in a mostly-dark deck means "this slide is different and important" (section divider, key stat, call to action). If every slide has a unique background, none of them do.
+- **Variation must mean something.** A light background in a mostly-dark deck means "this slide is different and important" (section divider, key stat, call to action). If every slide has a unique background, none of them do.
 - **Minimize repeated chrome.** Deck title, section name, page number: pick one, or omit. Cramming brand + section + page + date onto every slide is clutter.
-- **Speaker notes on every slide.** `notes` is a required field and doubles as the talk track. Write the beat the slide lands, not a description of the slide.
+- **Speaker notes on every slide.** `notes` is a required field and doubles as the talk track. Write the beat the slide lands instead of a description of the slide.
 - **Set `role`** (`title`, `subtitle`, `body`, `kicker`) on text elements so the editor's layouts can restyle the deck later without retyping.
 
 ## Design guardrails
@@ -118,7 +118,7 @@ Universal rules that apply to any deck, regardless of feel:
 - **Every slide needs a visual anchor.** A stat, a chart, a framed quote, a pulled phrase, a shape carrying the accent. Text-only slides are forgettable.
 - **Strong size contrast on titles.** 48px+ titles over 18–22px body. When they're close in size, the hierarchy collapses.
 - **Never an accent line under a title.** It's a hallmark of generated slide filler. Use whitespace or a background shift instead.
-- **Commit to one motif.** A repeated element (rule color, shape, chrome pattern) on every slide, not scattered.
+- **Commit to one motif.** A repeated element (rule color, shape, chrome pattern) on every slide instead of scattered across a few.
 - **Breathing room.** Keep the 96px margins. Don't fill every pixel.
 - **Contrast.** Shapes and text must read against the slide background they sit on, including scrims over photos.
 

@@ -1,17 +1,17 @@
 > Snapshot of https://bento.page/agents.md (bento/slides 1.0.18, September 2026), bundled so the skill works offline. The live page is authoritative; refresh with `curl -fsSL https://bento.page/agents.md -o references/bento-agents.md` when the app version moves.
 
-# bento/slides — for AI agents
+# bento/slides: for AI agents
 
 **Guide version `1.0.18`** · document format `bento/slides` (v1). This
 guide matches the bento/slides shell of the same version. A deck's `#bento-doc`
-JSON is always the source of truth — if it was written by a newer shell it may
+JSON is always the source of truth. If it was written by a newer shell it may
 carry features beyond this guide; unknown keys are ignored, never fatal.
 
 > **Bento is a suite.** Slides is the first app; **Spaces**
 > (`bento/spaces`, notes and wiki) ships alongside it. **Dash** (`bento/dash`,
 > data and sheets) is in development, and a word processor is planned. Each ships
-> as its own self-contained distributable — `Bento_Slides.bento.html`,
-> `Bento_Spaces.bento.html`, and so on — with its own agent guide at
+> as its own self-contained distributable (`Bento_Slides.bento.html`,
+> `Bento_Spaces.bento.html`, and so on) with its own agent guide at
 > `bento.page/<app>/agents.md`. **This guide covers Slides only.** Before you
 > edit a file, check its `"format"` field and use the matching guide; if the
 > format is one you have no guide for, don't guess at its shape.
@@ -20,7 +20,7 @@ carry features beyond this guide; unknown keys are ignored, never fatal.
 author and edit Bento presentations directly. Also published at
 [bento.page/agents.md](https://bento.page/agents.md). For **Claude Code**,
 install the packaged **bento-slides** skill once and it triggers automatically
-(or via `/bento-slides`) — it can even download the latest Bento app itself,
+(or via `/bento-slides`); it can even download the latest Bento app itself,
 so a deck can be authored from an empty folder:*
 
 ```
@@ -38,8 +38,8 @@ mkdir -p ~/.claude/skills/bento-slides && curl -fsSL https://bento.page/skills/b
 [bento.page/skills/bento-slides.zip](https://bento.page/skills/bento-slides.zip)
 under Settings → Skills.)*
 
-**Working without the skill, from an empty folder?** Download the app itself —
-this is the file you write your document into:
+**Working without the skill, from an empty folder?** Download the app itself.
+This is the file you write your document into:
 
 ```bash
 curl -fsSL https://bento.page/releases/slides/Bento_Slides.bento.html -o "<Topic>.bento.html"
@@ -62,15 +62,15 @@ lives in ONE plaintext block near the top:
 > ### Before you read a deck: it may carry its own keys
 >
 > If a deck has live collaboration switched on, its `#bento-doc` block contains
-> the credentials to that session — the room key, and depending on the copy, a
+> the credentials to that session: the room key, and depending on the copy, a
 > writer or owner private key. That is deliberate and it is what makes sharing
 > work without accounts: **the file is the invitation**, so opening a copy joins
 > the room.
 >
 > The consequence is easy to miss, because nothing about a document looks like a
 > credential. Anything that receives the file receives the room: a chat, a
-> ticket, a harness, a model provider's logs. Not because anything is broken —
-> that is simply what the file is.
+> ticket, a harness, a model provider's logs. Nothing is broken; that is
+> simply what the file is.
 >
 > **So, before you take a deck into your context:**
 >
@@ -82,8 +82,8 @@ lives in ONE plaintext block near the top:
 >    *Share → Stop sharing* on a duplicate. In the browser,
 >    `window.bento.validate()` reports this as `collab-secrets-present`.
 >
-> Editing the JSON in place is fine and does not change any of this — the
-> exposure is in *reading* the file, not writing it. And note that removing the
+> Editing the JSON in place is fine and does not change any of this: the
+> exposure is in *reading* the file instead of writing it. Removing the
 > keys after the fact does not retract them: if a shared deck has already gone
 > somewhere, the remedy is *Share → Rotate keys*, which revokes the old room.
 
@@ -103,7 +103,7 @@ Two ways to work with it:
 
 ## Make a GREAT deck, not just a correct one
 
-**Read this section first — it is the difference between a wall of text and a
+**Read this section first. It is the difference between a wall of text and a
 Bento deck.** The format's whole value is motion, morph, charts and
 interactivity. A correct-but-static result (bullets on slides) wastes it and
 is the #1 failure mode. The move is to look at the *source material* and map
@@ -124,19 +124,19 @@ each kind of content to the feature built for it:
 
 ### Copy-paste recipes
 
-**Morph a title + accent bar between two slides** — identical ids, `transition:"morph"`:
+**Morph a title + accent bar between two slides.** Identical ids, `transition:"morph"`:
 ```json
 // slide 1
 { "id":"s1","transition":"none","elements":[
   { "id":"headline","type":"text","x":96,"y":140,"w":900,"h":200,"html":"Big claim.","fontSize":120,"fontWeight":900,"color":"#111","align":"left","valign":"top","lineHeight":1,"rotation":0,"opacity":1 },
   { "id":"bar","type":"shape","shape":"rect","x":96,"y":380,"w":320,"h":16,"fill":"#E8442E","stroke":"none","strokeWidth":0,"radius":0,"rotation":0,"opacity":1 } ] }
-// slide 2 — same ids, new frames → they animate
+// slide 2: same ids, new frames → they animate
 { "id":"s2","transition":"morph","elements":[
   { "id":"headline","type":"text","x":96,"y":84,"w":500,"h":80,"html":"Big claim.","fontSize":40,"fontWeight":900,"color":"#888","align":"left","valign":"top","lineHeight":1,"rotation":0,"opacity":1 },
   { "id":"bar","type":"shape","shape":"rect","x":96,"y":170,"w":16,"h":450,"fill":"#E8442E","stroke":"none","strokeWidth":0,"radius":0,"rotation":0,"opacity":1 } ] }
 ```
 
-**A bar chart from a table** — bar/line data is PLAIN NUMBERS (see chart rules below):
+**A bar chart from a table.** Bar/line data is PLAIN NUMBERS (see chart rules below):
 ```json
 { "id":"c1","type":"chart","x":96,"y":260,"w":1088,"h":380,"rotation":0,"opacity":1,"preset":"bar","option":{
   "xAxis":{"type":"category","data":["2022","2023","2024","2025"]},
@@ -146,7 +146,7 @@ each kind of content to the feature built for it:
   "fx":{"enter":"fade-up"} }
 ```
 
-**A comparison table** — a real HTML table; cells are the same inline-html subset as text:
+**A comparison table.** A real HTML table; cells are the same inline-html subset as text:
 ```json
 { "id":"tbl1","type":"table","x":240,"y":220,"w":800,"h":260,"rotation":0,"opacity":1,
   "header":true,
@@ -160,7 +160,7 @@ each kind of content to the feature built for it:
     "fontSize":18,"color":"#1E2A3A","radius":10} }
 ```
 
-**A state slide reached by clicking a node** — parent slide has the clickable element, the state lives adjacent:
+**A state slide reached by clicking a node.** The parent slide has the clickable element, the state lives adjacent:
 ```json
 // on the parent slide, an element the viewer clicks:
 { "id":"node-ingest","type":"shape","shape":"ellipse","x":330,"y":180,"w":74,"h":74,"fill":"#0B0E1E","stroke":"#7A5CFF","strokeWidth":2,"radius":0,"rotation":0,"opacity":1,"link":"state-ingest" }
@@ -175,17 +175,17 @@ each kind of content to the feature built for it:
 { "id":"scrim","type":"shape","shape":"rect","x":0,"y":0,"w":1280,"h":720,"fill":"rgba(10,14,26,0.55)","stroke":"none","strokeWidth":0,"radius":0,"rotation":0,"opacity":1 },
 { "id":"htitle","type":"text","x":96,"y":460,"w":1000,"h":180,"html":"On top of the photo.","fontSize":76,"fontWeight":800,"color":"#fff","align":"left","valign":"top","lineHeight":1.05,"rotation":0,"opacity":1,"fx":{"enter":"fade-up"} }
 ```
-(Embed the image as a data URI in `doc.assets` under key `hero`, then reference `"asset:hero"` — the file must stay self-contained.)
+(Embed the image as a data URI in `doc.assets` under key `hero`, then reference `"asset:hero"`; the file must stay self-contained.)
 
-**Video — embed a short clip, or link a big one** (autoplay is present-only; `muted` required to autoplay):
+**Video: embed a short clip, or link a big one** (autoplay is present-only; `muted` required to autoplay):
 ```json
-// embedded — self-contained, keep it small (a few MB at most):
+// embedded: self-contained, keep it small (a few MB at most):
 { "id":"clip","type":"media","kind":"video","src":"data:video/mp4;base64,AAAA…","x":220,"y":120,"w":840,"h":472,"rotation":0,"opacity":1,"controls":true,"muted":true,"autoplay":true,"loop":true,"fit":"cover","radius":8 }
-// linked — deck stays tiny; needs the URL at play time (give it a poster):
+// linked: deck stays tiny; needs the URL at play time (give it a poster):
 { "id":"clip","type":"media","kind":"video","src":"https://cdn.example.com/demo.mp4","poster":"asset:demo-poster","x":220,"y":120,"w":840,"h":472,"rotation":0,"opacity":1,"controls":true }
 ```
 
-### Before you finish — self-audit
+### Before you finish: self-audit
 
 - [ ] Any numbers rendered as text that should be a **chart**?
 - [ ] Do consecutive slides on one subject share element **ids + `transition:"morph"`**?
@@ -196,11 +196,11 @@ each kind of content to the feature built for it:
 - [ ] **Have you actually looked at it?** Open the deck and page through every
       slide. Text overflowing its box, two elements crowding each other, a
       heading that wrapped to three lines, a chart key that was silently
-      dropped — none of these are visible in the JSON, and all of them are
+      dropped. None of these are visible in the JSON, and all of them are
       obvious on screen. This is the only check that catches what the others
       cannot; a deck nobody rendered is not finished.
 
-### `window.bento.measure()` — size text before you place it
+### `window.bento.measure()`: size text before you place it
 
 The format is absolute pixels, which is what lets morph, the drag handles and
 the renderer work from one representation. The cost falls on you: the height of
@@ -212,11 +212,11 @@ window.bento.measure({ html: 'Long paragraph…', w: 600, fontSize: 28, lineHeig
 // → { height: 236, width: 600, lines: 6 }
 ```
 
-Pass a spec to size text **before** the element exists — which is the point, as
-it lets you lay a slide out correctly the first time. Pass an element id to
+Pass a spec to size text **before** the element exists, which is the point: it
+lets you lay a slide out correctly the first time. Pass an element id to
 measure one already in the deck, and include `h` in a spec to get `fits` and
 `overflow` back too. It renders through the real renderer, so the answer is
-what the slide will actually do, not an estimate.
+what the slide will actually do instead of an estimate.
 
 Use it for the arithmetic that used to be guesswork: stacking cards in a
 column, deciding whether a heading needs two lines or three, sizing a caption
@@ -240,19 +240,19 @@ the canvas, entrances that can never run, `dash-march` without a dashed stroke,
 broken `link` and `asset:` references, duplicate ids and morph-key collisions,
 and chart options charts-lite does not implement.
 
-It only reads — it never changes the document, and a finding is advice, not a
-refusal. `severity: "info"` is deliberately quiet (a photo bleeding off the
-canvas is a design move, not a defect); `error` means something is broken, like
+It only reads: it never changes the document, and a finding is advice you can
+ignore. `severity: "info"` is deliberately quiet (a photo bleeding off the
+canvas is usually deliberate); `error` means something is broken, like
 a link to a slide that does not exist.
 
 This does not replace looking at the deck. It catches what is checkable; the
-rest — whether a slide is any good — still needs eyes.
+rest (whether a slide is any good) still needs eyes.
 
 ## Minimal valid document
 
 Start from this skeleton when creating a deck from scratch. `size` and
-`theme` (including `fontFamily`) are **required** — the app will not boot
-without them — and elements should carry the full field set shown.
+`theme` (including `fontFamily`) are **required**: the app will not boot
+without them. Elements should carry the full field set shown.
 
 ```json
 {
@@ -288,59 +288,59 @@ without them — and elements should carry the full field set shown.
   = `arrow|dot|bar`. A `path` is a free vector: `d` (SVG path data) +
   `pathBox` `[x,y,w,h]` authoring viewBox, stretched into the element box;
   for a **curved line** set `fill:"transparent"` + a `stroke` + `strokeWidth`.
-  A **connector** is a `line` (or `path`) with `from`/`to: {el, side}` — its ends
+  A **connector** is a `line` (or `path`) with `from`/`to: {el, side}`; its ends
   follow those elements and re-route when they move (side `"auto"` picks the
   nearest border). Make sure a shape's colour contrasts with its slide background.
 - **image**: `src` = data URI or `"asset:<key>"` into `doc.assets`,
   `fit: cover|contain|fill`, `radius`. Embed images as data URIs in
-  `doc.assets` and reference them — the file must stay self-contained.
+  `doc.assets` and reference them, so the file stays self-contained.
 - **chart**: `preset: bar|line|pie|scatter`, `option` = ECharts-SHAPED pure
   JSON. **Bar/line series data must be plain numbers** (`{value,itemStyle}`
-  objects coerce to 0 — only pie takes `{name,value}`); per-item bar colors
+  objects coerce to 0, and only pie takes `{name,value}`); per-item bar colors
   are unsupported, color by series; template formatters only (`{b}`, `{c}`,
   `{d}`), never functions. **Dual axis**: for two series on very different
   scales (e.g. volume + a %), make `yAxis` an ARRAY of two `{type:"value"}`
   axes (give the 2nd `axisLabel:{formatter:"{value}%"}`) and point the odd
-  series at it with `"yAxisIndex":1` — render it as a `line` over the bars.
-  **The engine is charts-lite, not ECharts** — it reads the option SHAPE and
+  series at it with `"yAxisIndex":1`, then render it as a `line` over the bars.
+  **The engine is charts-lite instead of ECharts.** It reads the option SHAPE and
   ignores every key it does not implement, silently. What it honours:
-  - top level — `color`, `series`, `xAxis`, `yAxis`, `legend`, `grid`,
+  - top level: `color`, `series`, `xAxis`, `yAxis`, `legend`, `grid`,
     `tooltip`, `textStyle`, `dataZoom`
-  - any series — `type`, `name`, `data`, `yAxisIndex`, `itemStyle.color`
-  - bar — `itemStyle.borderRadius`
-  - line — `smooth`, `symbol`, `symbolSize`, `lineStyle.color`,
+  - any series: `type`, `name`, `data`, `yAxisIndex`, `itemStyle.color`
+  - bar: `itemStyle.borderRadius`
+  - line: `smooth`, `symbol`, `symbolSize`, `lineStyle.color`,
     `lineStyle.width`, `areaStyle.color`
-  - pie — `radius`, `label.formatter` (or `label:false`),
+  - pie: `radius`, `label.formatter` (or `label:false`),
     `itemStyle.borderColor`, `itemStyle.borderWidth`
-  - axes — `type`, `data`, `min`, `max`, `axisLabel` (`fontSize`,
+  - axes: `type`, `data`, `min`, `max`, `axisLabel` (`fontSize`,
     `fontWeight`, `color`, `formatter`), `axisLine`, `splitLine`
-  - legend — `show`, `top`, `bottom`, `textStyle.fontSize`,
+  - legend: `show`, `top`, `bottom`, `textStyle.fontSize`,
     `textStyle.fontWeight`
 
-  **`label` on a bar or line series does nothing** — value labels above bars
+  **`label` on a bar or line series does nothing.** Value labels above bars
   are pie-only. If you need the numbers visible on a cartesian chart, put them
   in a table beside it, or use text elements.
 - **table**: `columns` (array of `{w}` fractional weights), `rows` (array of
-  `{cells:[{html, align?, color?, bg?, bold?}]}`), `header` (bool — row 0 is
+  `{cells:[{html, align?, color?, bg?, bold?}]}`), `header` (bool, row 0 is
   the header), and a `style` object (`headerBg`, `headerColor`, `zebra?`,
   `borderColor`, `borderWidth`, `cellPadX`, `cellPadY`, `fontSize`, `color`,
   `radius`). Renders as a real HTML table. Use for comparison/spec/pricing
-  grids — NOT for numeric trends (use a chart).
+  grids. Use a chart for numeric trends.
 - **svg**: `asset` or `markup` for static artwork. Prefer composing rects/
-  texts/paths — those stay editable and can morph.
-- **media**: `kind: video|audio`, `src` = data URI (embedded — travels in the
-  file), an external URL / relative path (referenced — keeps the file small,
+  texts/paths, which stay editable and can morph.
+- **media**: `kind: video|audio`, `src` = data URI (embedded, travels in the
+  file), an external URL / relative path (referenced, keeps the file small,
   needs the network at play time), or `"asset:<key>"`. Video also takes
   `poster`, `fit: cover|contain|fill`, `radius`. Playback flags: `controls`,
   `autoplay`, `loop`, `muted`. **Autoplay fires only in present mode**, and
   browsers require `muted:true` for a video to autoplay. **Embed only SHORT
-  clips** — a big data URI bloats the file and makes it slow to open/save;
+  clips.** A big data URI bloats the file and makes it slow to open/save;
   host large media and reference its URL instead.
 
 ## The rules that make decks feel designed
 
 - **Morph = shared ids.** Slides with `"transition": "morph"` tween any
-  elements whose `id` matches the previous slide — position, size, color,
+  elements whose `id` matches the previous slide: position, size, color,
   gradients. This is THE signature move: carry 2–4 ids through the deck and
   rearrange them per slide. Generators must emit deterministic ids.
 - **`morphId` decouples morph identity from `id`.** The real pairing key is
@@ -350,7 +350,7 @@ without them — and elements should carry the full field set shown.
   every slide, and it lets two independently-created elements pair up. The key
   must be unique **within** a slide. Plain shared `id` still works and is still
   the simplest thing when you control both slides.
-- **Entrances**: `fx: { enter: "fade-up", order: 0 }` — equal `order` =
+- **Entrances**: `fx: { enter: "fade-up", order: 0 }`; equal `order` =
   simultaneous. On a **morph arrival** the rule is per element, and it turns on
   whether that element has a morph partner on the previous slide:
   - **has a partner** → it morphs, and `fx.enter` and `fx.countUp` are both
@@ -360,30 +360,30 @@ without them — and elements should carry the full field set shown.
     `fx.enter` it gets an automatic fade-and-rise so nothing ever just pops in.
 
   So a headline number, or a panel that sweeps in from the right, is fine on a
-  morph slide — just make sure it is new to that slide.
+  morph slide, so long as it is new to that slide.
 - **Ken-burns**: `fx: { ambient: "kenburns", ken: { dir: "drift|out|in",
-  scale: 1.08, duration: 20 } }` — `drift` loops, `out`/`in` settle once on
+  scale: 1.08, duration: 20 } }`; `drift` loops, `out`/`in` settle once on
   slide entry. For full-bleed photos: image at 0,0,1280,720 + a scrim rect
   + text on top. Never combine entrance tweens with motion-path loops.
 - **Loops**: two shapes, both under `fx.loop`.
-  - `{ type: "dash-march", distance: 18, duration: 1.4 }` — marches the stroke
+  - `{ type: "dash-march", distance: 18, duration: 1.4 }` marches the stroke
     dashes along a shape. It animates `strokeDashoffset`, so it needs a
     `stroke` **and** a dash pattern: set `strokeStyle: "dashed"` or `"dotted"`.
     On a solid stroke the tween still runs and there is nothing to see.
   - `{ type: "motion-path", path: "M0,0 C60,-40 140,40 200,0", duration: 6,
-    delay: 0, ease: "none", speeds: [1, 1] }` — drifts the element along a
+    delay: 0, ease: "none", speeds: [1, 1] }` drifts the element along a
     path given RELATIVE to its resting position (the first anchor is where it
     sits). `speeds` is optional, one multiplier per on-curve point, and lets
     the element dwell in places and rush others; omit it for constant pace.
-    Never put an entrance tween on a motion-path element — they fight over the
+    Never put an entrance tween on a motion-path element; they fight over the
     same transform.
 - **Interactivity**: element `link: "<slide-id>"` jumps on click; a slide
   with `stateOf: "<parent-id>"` is a hidden variant reached only by links
   (arrow keys skip it, ← returns to parent). Give clickable things a padded
-  transparent rect as the hit target, not the text itself.
+  transparent rect as the hit target instead of the text itself.
 - **Hidden slides**: `"hidden": true` keeps a slide in the deck and out of the
-  show — arrow keys skip it, PDF export leaves it out, and it is never the
-  file's thumbnail — but an element `link` still reaches it. That is what it is
+  show: arrow keys skip it, PDF export leaves it out, and it is never the
+  file's thumbnail, but an element `link` still reaches it. That is what it is
   for: backup and appendix material you jump to only if asked. By default a
   hidden slide does not consume a page number either, so `{{page}}`/`{{pages}}`
   stay contiguous for the audience; set `present.numberHidden: true` for the
@@ -393,12 +393,12 @@ without them — and elements should carry the full field set shown.
   to its parent, and it morphs with it); hidden carries no such relationship.
   Use a state for "click to drill into this", hidden for "only if they ask".
 - **Numbers count up** with `fx: { countUp: true }`.
-- **Speaker notes** (`notes`) are part of the document — write them; they
+- **Speaker notes** (`notes`) are part of the document, so write them; they
   make a template teach itself.
 
 ## Layout guardrails
 
-- Canonical canvas 1280×720 (`doc.size` can differ — read it first).
+- Canonical canvas 1280×720 (`doc.size` can differ, so read it first).
 - Keep 96 px side margins (right-most content x ≤ 1184).
 - **Column arithmetic, already done.** On 1280×720 inside 96 px margins the
   content band is 1088 px wide. Use these rather than computing your own:
@@ -417,14 +417,14 @@ without them — and elements should carry the full field set shown.
 - Fonts: `doc.fonts` (`{family, asset, weight}`) + woff2 data URIs in
   `doc.assets` if you need embedded faces; otherwise stick to system stacks.
   **A `fontFamily` naming a face the document does not carry falls back
-  silently** to the next entry in the stack — there is no warning, and worse,
+  silently** to the next entry in the stack. There is no warning, and worse,
   it will usually look right to *you*, because you are the one with the
   typeface installed. Everyone else gets the fallback. `validate()` reports
   this (`font-not-embedded`) precisely because you cannot see it locally.
-  Fonts belong to the DOCUMENT, not the app:
+  Fonts belong to the DOCUMENT instead of the app:
   Instrument Sans and Fraunces appear in the starter deck and in several
-  templates because those files embed them in their own `doc.assets`, not
-  because the app provides them. So either embed the woff2 yourself, start from
+  templates because those files embed them in their own `doc.assets`. The app
+  does not provide them. So either embed the woff2 yourself, start from
   a template that already carries the face, or name a system stack and mean it.
   Always write a full stack (`"'Fraunces', Georgia, serif"`), never a bare
   family name.
@@ -439,13 +439,13 @@ the editor offers under *Apply layout*. Every deck also gets five built-ins
 The part that matters when you are generating a deck is **`role`**. Any text
 element can carry `"role": "title" | "subtitle" | "body" | "kicker"`. Applying a
 layout matches donor to target by `id` first and then by `role` + `type`, so
-roles are what let someone restyle your deck later without re-typing it —
+roles are what let someone restyle your deck later without re-typing it:
 content rides across, the layout supplies frame and typography. Setting them
 costs one key per element and makes a generated deck feel native to the editor.
 
 Two smaller things: a layout's text elements use `placeholder` (a dimmed prompt
 shown in the editor, hidden in present and print) rather than `html`, and
-slides instantiated from the same layout keep their element ids — which is
+slides instantiated from the same layout keep their element ids, which is
 exactly why their furniture morphs across a transition.
 
 ## Dynamic fields (tokens in text `html`)
@@ -456,24 +456,24 @@ model keeps the raw token, so numbering/props update automatically):
 `{{page:2}}`→"06"), `{{title}}`, `{{date}}`, `{{time}}`, and the document
 properties `{{author}}`, `{{company}}`, `{{subject}}`, `{{event}}`. Set the
 props in an optional top-level `"meta": {author, company, subject, event,
-keywords}` object — great for title slides and footers that fill from one place.
+keywords}` object, great for title slides and footers that fill from one place.
 
 ## Gotchas
 
 - Escape `<` as `\u003c` anywhere in the JSON when writing the file block.
-- Don't invent property names — unknown keys are ignored, so a typo means
+- Don't invent property names: unknown keys are ignored, so a typo means
   your styling silently doesn't apply.
-- `docId` is the document's identity — never regenerate it when editing.
-- `readonly: true` makes a PLAYER file — it boots straight into the
+- `docId` is the document's identity; never regenerate it when editing.
+- `readonly: true` makes a PLAYER file: it boots straight into the
   presentation with no editor. Set it only on hand-out copies.
 - If `template: true` is set, every open mints a fresh document (that's for
   distributable templates; remove it for a personal deck).
 - Charts degrade gracefully but anything outside the list in the **chart**
-  element type above is ignored, with no warning — keep options minimal and
+  element type above is ignored, with no warning, so keep options minimal and
   check the rendered slide rather than trusting the JSON.
 - **Media size**: embedding a large video as a data URI can push the file into
   the tens of MB and make it slow to open and save. Embed only short clips;
   otherwise host the file and put its URL in `media.src`.
 
 Working examples of everything above: the template decks at
-[bento.page](https://bento.page) — open one and read its JSON block.
+[bento.page](https://bento.page). Open one and read its JSON block.
