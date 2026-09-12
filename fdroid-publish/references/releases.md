@@ -15,7 +15,7 @@ AllowedAPKSigningKeys: cd3714b78453756591ccf6ed26b691e7931ff8166f2159486551d4269
 
 `%v` expands to `versionName` and `%c` to `versionCode`, so one URL template serves every release. It must resolve for every version in `Builds:`, forever, which rules out anything you might garbage-collect. A package registry or release asset works; a personal web server you might reorganise does not.
 
-`AllowedAPKSigningKeys` is the SHA-256 of the **signing certificate**, not of the APK:
+`AllowedAPKSigningKeys` is the SHA-256 of the **signing certificate** instead of the APK:
 
 ```bash
 apksigner verify --print-certs app-release.apk | grep -i 'SHA-256 digest'

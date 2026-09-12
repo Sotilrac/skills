@@ -43,13 +43,13 @@ No listing text, icon or screenshots appear here. F-Droid reads those from `fast
 
 ## Fields that need explaining
 
-**`Categories`** must match F-Droid's own category descriptions, not your reading of the words. `Science & Education` means "learning, studying, reference, and educational apps"; a fitness tracker with a map is `Sports & Health` and `Navigation`. A wrong category is one of the checklist boxes and gets caught every time.
+**`Categories`** must match F-Droid's own category descriptions instead of your reading of the words. `Science & Education` means "learning, studying, reference, and educational apps"; a fitness tracker with a map is `Sports & Health` and `Navigation`. A wrong category is one of the checklist boxes and gets caught every time.
 
 **`AutoName`** has to be committed even though it looks redundant: `checkupdates` regenerates it from the manifest and the CI job fails on any diff it produces. Dropping it guarantees a red pipeline. (Reviewers sometimes suggest dropping it. The CI is the authority.)
 
 **`Builds`** is a list, but a new-app MR carries exactly one entry, the current release. Maintainer instruction, verbatim: "Remove old versions."
 
-**`commit`** is the full 40-character hash. Never a tag name, never a branch: those are mutable, so they do not pin anything, and maintainers ask for the hash on sight. Resolve it from the tag rather than from your local HEAD:
+**`commit`** is the full 40-character hash instead of a tag name or a branch: those are mutable, so they do not pin anything, and maintainers ask for the hash on sight. Resolve it from the tag rather than from your local HEAD:
 
 ```bash
 git rev-list -n 1 v1.7.0                   # local

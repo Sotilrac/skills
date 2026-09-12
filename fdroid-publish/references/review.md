@@ -11,7 +11,7 @@ A person installs your published APK on a real device, runs a packet capture, re
 
 **Policy compliance**
 - *Features don't violate the Inclusion Policy.*
-- *The Categories field is set properly.* Match F-Droid's official category descriptions, not the words' plain meaning.
+- *The Categories field is set properly.* Match F-Droid's official category descriptions instead of the words' plain meaning.
 - *Doesn't require accepting terms other than the FOSS licence.*
 
 **Permissions**
@@ -30,9 +30,9 @@ A person installs your published APK on a real device, runs a packet capture, re
 
 A network connection at launch invites `NonFreeNet` (depends on a proprietary service) and `TetheredNet` (useless without a specific server). You avoid both by being genuinely optional and provable:
 
-- Make the online layer a setting, and make the app fully functional with it off. "Fully functional" means the core loop, not a degraded shell.
+- Make the online layer a setting, and make the app fully functional with it off. "Fully functional" means the whole core loop instead of a degraded shell.
 - Let the user point at their own instance of each service. A hardcoded host is what `TetheredNet` describes; a configurable endpoint is not tied to anyone.
-- Answer with a measurement, not an assertion: a capture filtered to the package showing zero bytes over 90 seconds of real use, with the setting off.
+- Answer with a measurement instead of an assertion: a capture filtered to the package showing zero bytes over 90 seconds of real use, with the setting off.
 
 `Tracking` needs no telemetry, no crash reporting, no update check. `NonFreeAssets` needs every bundled font, icon set and data pack to carry a free licence and attribution.
 

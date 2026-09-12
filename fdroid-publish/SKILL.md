@@ -10,7 +10,7 @@ Two repositories are in play and confusing them wastes weeks:
 - **your app repo**, which carries the listing text (`fastlane/`), the version literals, and the release pipeline;
 - **[fdroiddata](https://gitlab.com/fdroid/fdroiddata)**, whose `metadata/<applicationId>.yml` recipe tells F-Droid's build farm how to build you. You submit a merge request against it and a human reviews the app on a device.
 
-Inclusion is decided by that human, not by CI. CI only stops you from wasting their time.
+Inclusion is decided by that human instead of by CI. CI only stops you from wasting their time.
 
 ## Reference files (load on demand)
 
@@ -33,15 +33,15 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check_repo.py          # run from the repo r
 python3 ${CLAUDE_SKILL_DIR}/scripts/check_repo.py --recipe fdroid/com.example.app.yml
 ```
 
-Wire it into the project's own `make` target or pre-push hook, so the contract is enforced by the repo rather than remembered.
+Wire it into the project's own `make` target or pre-push hook, so the repo enforces the contract.
 
 What it checks and why each one bites:
 
-- **`fastlane/metadata/android/<locale>/` sits at the checkout root.** fdroidserver scans the root for `fastlane/`, not the Gradle module directory. Put it under `app/` and your listing is silently empty.
+- **`fastlane/metadata/android/<locale>/` sits at the checkout root.** fdroidserver scans the checkout root for `fastlane/` instead of the Gradle module directory. Put it under `app/` and your listing is silently empty.
 - **`versionCode` and `versionName` are plain literals** in the module's `build.gradle.kts`. `checkupdates` regex-parses that file to propose each new release and discards anything computed, so a version read from `gradle.properties` or derived from git means every future release is a manual MR.
-- **A changelog per release**, `changelogs/<versionCode>.txt`. Named by code, not by name.
+- **A changelog per release**, `changelogs/<versionCode>.txt`. Named by `versionCode` instead of `versionName`.
 - **Character limits**, enforced by `fdroid lint`: name 50, summary 80, description 4000, changelog 500.
-- **No archives or binaries anywhere in the tracked tree.** The scanner walks the whole checkout, not just what ships: `.jar` (except `gradle/wrapper/gradle-wrapper.jar`), `.zip`, `.aar`, `.apk`, `.so`, `.dex`, `.swf`, `.ai`, plus `Thumbs.db` and `.DS_Store`. Vendored design sources and editor cruft are the usual offenders. Delete them rather than arguing for a `scanignore:`, which reviewers read as a smell.
+- **No archives or binaries anywhere in the tracked tree.** The scanner walks the whole checkout, including everything that never ships: `.jar` (except `gradle/wrapper/gradle-wrapper.jar`), `.zip`, `.aar`, `.apk`, `.so`, `.dex`, `.swf`, `.ai`, plus `Thumbs.db` and `.DS_Store`. Vendored design sources and editor cruft are the usual offenders. Delete them rather than arguing for a `scanignore:`, which reviewers read as a smell.
 
 Also, not mechanically checkable:
 
