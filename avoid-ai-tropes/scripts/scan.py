@@ -24,7 +24,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tropes import blank_code, structural  # noqa: E402
+from tropes import DENSITY, blank_code, structural  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORDS = os.path.join(HERE, os.pardir, "words.tsv")
@@ -223,10 +223,32 @@ def band(rate):
     return next(name for edge, name in BANDS if rate < edge)
 
 
+def density_split(words, tropes):
+    """(counted tropes, {gated trope: (rate, over threshold)}).
+
+    A trope in `DENSITY` is scored on its rate, not on turning up at all. Its hits
+    are always reported -- each is a rejected alternative to delete -- but they move
+    the tropes/1k score only once the trope's own rate clears its floor. Without
+    this, one honest "use the hash rather than the tag" put a man page in the same
+    band as a page of manufactured contrast.
+    """
+    gated = {}
+    for name, floor in DENSITY.items():
+        n = sum(1 for t in tropes if t[1] == name)
+        if not n:
+            continue
+        rate = 1000 * n / words if words else 0.0
+        gated[name] = (rate, rate >= floor)
+    counted = [t for t in tropes
+               if t[1] not in DENSITY or gated.get(t[1], (0, False))[1]]
+    return counted, gated
+
+
 def report(path, words, hits, tropes, args):
     """Print one file's findings and return its vocabulary rate."""
+    counted, gated = density_split(words, tropes)
     rate = 1000 * len(hits) / words if words else 0.0
-    t_rate = 1000 * len(tropes) / words if words else 0.0
+    t_rate = 1000 * len(counted) / words if words else 0.0
     head = (f"{path}: {rate:5.1f} words/1k, {t_rate:5.1f} tropes/1k"
             f"  ({words} words)  {band(rate)}")
 
@@ -252,6 +274,10 @@ def report(path, words, hits, tropes, args):
         if len(tropes) > args.limit:
             print(f"    ... and {len(tropes) - args.limit} more")
         print("    " + ", ".join(f"{n}x {t}" for t, n in by_trope.most_common(6)))
+        if gated:
+            print("    density: " + ", ".join(
+                f"{name} {r:.1f}/1k ({'counted' if over else f'under {DENSITY[name]}'})"
+                for name, (r, over) in sorted(gated.items())))
 
     spread = ", ".join(f"{n} {c or 'other'}"
                        for c, n in Counter(c for *_, c in hits).most_common())

@@ -31,17 +31,69 @@ PHRASES = [
      # matched every part of the shape. The forms this trope actually takes are the
      # copulas.
      r"(?:(?:is|was|are|were)(?:n[’']?t|\s+not)|[’'](?:s|re|m)\s+not)"
-     r"\s+[^.;!?]{3,70}[.;,]\s+"
+     # no newline in the gap. `[^.;!?]` excludes sentence punctuation, but the
+     # pattern's own `[.;,]` terminator then let a match run on into the next
+     # line, where `This` satisfies the echoed subject: two consecutive
+     # parallelisms came back as one hit spanning both, and because `finditer`
+     # is non-overlapping the second sentence's own instance was consumed and
+     # never reported. A run of ten -- the case this trope is about -- scored
+     # about five.
+     r"\s+[^.;!?\n]{3,70}[.;,]\s+"
      # the echoed subject may be a noun phrase rather than a pronoun, so allow a few
      # words: "The real issue isn't technical. The real issue is organizational."
      r"(?:it|this|that|they|we|the\s+\w+(?:\s+\w+){0,2})"
      r"(?:[’'](?:s|re)|\s+(?:is|was|are|were))\b",
      "say what the thing is, without the setup"),
     ("negative parallelism",
-     r"\bnot\s+(?:just|only|merely|simply)\s+[^.;!?]{3,50}[.;,]\s*(?:but|it[’']s)\b",
+     # the echo may be written out. "It is not just about speed, it is about
+     # clarity" walked past a pattern that wanted `but` or the contraction.
+     r"\bnot\s+(?:just|only|merely|simply)\s+[^.;!?\n]{3,60}[.;,]\s*"
+     r"(?:but|it[’']s|it\s+is|that[’']s|they[’']re|they\s+are)\b",
      "say what the thing is, without the setup"),
+    ("negative parallelism",
+     # the pivot split across two sentences: "This is not dissolution. Rather, it
+     # constitutes ..." -- the same move with a full stop where the comma was
+     r"\b(?:is|are|was|were)\s+not\s+[^.;!?\n]{2,45}[.!?]\s+(?:Rather|Instead)\b",
+     "say what the thing is, without the setup"),
+    ("negative parallelism",
+     # the degree hedge, the second shape the Washington Post analysis names
+     r"\b(?:less|more)\s+about\s+[^.;!?\n]{2,50}?\s+(?:and\s+)?(?:more|less)\s+about\b",
+     "say what the thing is, without the setup"),
+    ("negative parallelism",
+     r"\bnot\s+because\s+[^.;!?\n]{3,60},?\s*but\s+(?:because|rather)\b",
+     "give the reason; the wrong one needs no airtime"),
+    ("negative parallelism",
+     # the reframe: a diagnosis nobody proposed, produced so it can be corrected
+     r"\bwhat\s+(?:looks|seems|appears|sounds)\s+like\s+[^.;!?\n]{2,50}\s+"
+     r"is\s+(?:actually|really|in\s+fact|instead)\b",
+     "state what it is; drop the misreading"),
+    ("negative parallelism",
+     # "This isn't a caching problem, it's a data-modelling problem."
+     r"\bnot\s+an?\s+[\w-]+\s+(?:problem|issue|bug|question|failure)\b"
+     r"[^.;!?\n]{0,25}[,.;]\s*(?:it[’']s|it\s+is|that[’']s)\s+an?\b",
+     "name the cause; the wrong label needs no airtime"),
+    ("Preferential contrast",
+     # "Y rather than X". The shape an edit produces when it deletes "it's not X,
+     # it's Y", so it is the family's exit door and gets counted with it. Both
+     # halves are positive, which is why it survives a read-through.
+     r"\b(?:rather\s+than|instead\s+of|as\s+opposed\s+to)\b"
+     r"|\b(?:cho(?:ose|se)|chosen|prefer(?:s|red|ring)?|favou?r(?:s|ed|ing)?|"
+     r"prioriti[sz](?:e|es|ed|ing)|opt(?:s|ed|ing)?)\s+[^.;!?\n]{2,40}\s+over\b",
+     "delete the rejected alternative and state what it does"),
+    ("Tailing negation",
+     # "..., not Y." / "..., no guessing." An afterthought clause with no verb,
+     # correcting a reading the sentence never offered.
+     r",\s*not\s+(?!just\b|only\b|merely\b|simply\b|because\b|that\b|to\s+mention\b)"
+     r"[^.;:!?\n]{2,40}(?=[.;:!?]|\n|$)"
+     r"|,\s*no\s+(?!longer\b|one\b|other\b)\w+(?:\s+\w+){0,2}(?=[.;:!?]|\n|$)"
+     r"|\bnever\s+[^,.;!?\n]{2,40},\s*never\b",
+     "delete the rejected alternative and state what it does"),
     ("Not X. Not Y. Just Z.",
-     r"\bNot\s+[^.!?]{2,40}\.\s+Not\s+[^.!?]{2,40}\.\s+(?:Just|Simply|Only)\b",
+     r"\bNot\s+[^.!?\n]{2,40}\.\s+Not\s+[^.!?\n]{2,40}\.\s+(?:Just|Simply|Only)\b",
+     "one sentence, positively stated"),
+    ("Not X. Not Y. Just Z.",
+     # the comma-spliced lowercase variant Wikipedia records: "no X, no Y, just Z"
+     r"(?i:\bno\s+[^,.;!?\n]{2,30},\s*no\s+[^,.;!?\n]{2,30},\s*(?:just|only|simply)\b)",
      "one sentence, positively stated"),
     ("It's worth noting",
      r"\bit(?:[’']s|\s+is)\s+worth\s+(?:noting|mentioning|remembering|pointing\s+out|"
@@ -126,6 +178,23 @@ PHRASES = [
 # these read as tells only where a sentence starts, so their patterns keep their case
 CASE_SENSITIVE = {"Not X. Not Y. Just Z.", "Signposted conclusion",
                   "Compulsive counting", "Despite its challenges"}
+
+# Tropes scored on density rather than on presence, as hits per 1,000 words.
+#
+# `rather than` and `, not X` are ordinary English in an instruction: "use the full
+# hash rather than the tag" is the sentence a reader needs. What the evidence says
+# about this family is a rate, not a verdict -- LLMs run about 3x the human rate of
+# contrastive phrasing -- so a single occurrence is not a finding and a page of them
+# is. Under the threshold the hits are still listed, because each one is still a
+# rejected alternative that is usually better deleted; they just do not move the
+# tropes/1k score. Over it, they count like any other trope.
+#
+# The floors are measured. Across seven hand-written man pages (bash, git-rebase,
+# rsync, ssh, tar, systemd.unit, docker) preferential contrast tops out at 1.4 per
+# 1,000 words and tailing negation at 0.5; across this repository's generated skill
+# documents they run to 4.6 and 6.1. The floors sit above the hand-written ceiling
+# and below the generated one.
+DENSITY = {"Preferential contrast": 2.0, "Tailing negation": 1.5}
 
 PHRASE_RE = [(name, re.compile(pat, 0 if name in CASE_SENSITIVE else re.I), note)
              for name, pat, note in PHRASES]
@@ -285,8 +354,18 @@ def structural(lines):
         i = bisect.bisect_right(starts, offset) - 1
         return numbers[i] if 0 <= i < len(numbers) else (numbers[0] if numbers else 1)
 
+    # Several patterns per trope means one sentence can satisfy two of them --
+    # "not just about speed, it is about clarity" is both the copula shape and the
+    # scalar one -- and counting it twice would make the density thresholds mean
+    # something different for tropes with more patterns than for tropes with one.
+    # A hit overlapping a kept hit of the same trope is the same sentence.
+    kept = {}
     for name, rx, note in PHRASE_RE:
         for m in rx.finditer(blank):
+            spans = kept.setdefault(name, [])
+            if any(m.start() < e and s < m.end() for s, e in spans):
+                continue
+            spans.append((m.start(), m.end()))
             lineno = line_of(m.start())
             out.append((lineno, name, " ".join(m.group(0).split())[:44], note))
 

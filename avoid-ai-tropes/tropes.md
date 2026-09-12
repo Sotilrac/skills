@@ -3,6 +3,10 @@
 Add this file to your AI assistant's system prompt or context to help it avoid
 common AI writing patterns. Source: [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is)
 
+Local additions, sourced separately and marked as such in their entries:
+**Preferential contrast** and **Tailing negation**, the two shapes the contrastive
+family takes once the obvious one has been edited out.
+
 ---
 
 ## Negative parallelism
@@ -15,6 +19,75 @@ El Classico, the "It's not X -- it's Y" pattern. The single most commonly identi
 - "It's not bold. It's backwards."
 - "The question isn't whether to optimize. The question is when to stop."
 - "The real issue isn't technical. The real issue is organizational."
+- "It is not just about speed, it is about clarity."
+- "It's less about the schema and more about the migration order."
+- "Not because anything is broken, but because the logs rotate at midnight."
+- "What looks like a caching bug is actually clock skew."
+- "This isn't a caching problem, it's a data-modelling problem."
+- "This dispersal is not dissolution. Rather, it constitutes a becoming."
+
+The last five are the same move wearing different clothes: a degree hedge, a causal
+negation, a reveal, a relabelled diagnosis, and the pivot split over two sentences.
+The defect they share is that the negated clause describes a belief the reader does
+not hold. Ask who believes X. If the answer is not a named person, a real default, a
+documented prior behaviour, or the previous sentence, delete the X clause and state
+Y. Wikipedia's *Signs of AI writing* and a *Washington Post* analysis of 328,744
+ChatGPT messages both name this as a top tell; LLMs run it at about three times the
+human rate.
+
+---
+
+## Preferential contrast
+
+`rising` · Sentence Structure · local addition, after
+[Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+
+"Y rather than X." The shape an edit produces when it deletes "it's not X, it's Y",
+which makes it the family's exit door and the reason fixing only the obvious form
+does nothing. Both halves are positive, so it survives a read-through that catches
+every negation. Wikipedia lists it as the third negative-parallelism subtype and
+notes it is heaviest in Grok output.
+
+Delete the rejected alternative. It stays only where the reader would otherwise
+reach for X, where both options were live and the document is recording the
+decision, or where the comparison is the subject. Those are also where a tailing
+negation should land once it is rewritten, so a file that trades one for the other
+has not cheated: it has moved the surviving contrasts into the shape that reads as
+an instruction.
+
+**Avoid patterns like:**
+- "Aim for correctness rather than manual positioning."
+- "Rather than engaging in meaningful discussion, you chose to mock."
+- "Surface loose ends in the plan rather than letting them surface at PR time."
+- "The build prioritises reproducibility over raw speed."
+- "Flag ambiguity to the user instead of silently fixing it."
+
+---
+
+## Tailing negation
+
+`rising` · Sentence Structure · local addition, after
+[refine.so](https://refine.so/blog/negative-parallelism-ai-pattern)
+
+"…, not Y." / "…, no guessing." A verbless afterthought clause correcting a reading
+the sentence never offered. The cheapest member of the family and the most common
+by volume: it costs four words and looks like precision.
+
+Delete the rejected alternative. Where the trap is real (the reader would otherwise
+reach for X, and the failure is silent), keep it but attach it to the instruction
+with "instead of" rather than trailing it behind a comma: "fdroidserver scans the
+checkout root for `fastlane/` instead of the Gradle module directory" is an
+instruction, where "..., not the Gradle module directory" is an afterthought. The
+trailing clause reads as emphasis and the attached one reads as a fact, which is
+also the honest test of whether the alternative was worth naming: if it will not
+carry an "instead of", it was padding.
+
+**Avoid patterns like:**
+- "The options come from the selected item, no guessing."
+- "The menu updates automatically, no refresh needed."
+- "Everything stays in one place, no wasted motion."
+- "Inclusion is decided by that human, not by CI."
+- "Never a tag name, never a branch."
 
 ---
 

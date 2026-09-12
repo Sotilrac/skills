@@ -27,6 +27,11 @@ def rate(summary):
     return float(summary.split(":")[-1].split()[0])
 
 
+def trope_rate(summary):
+    """The tropes rate out of a --summary-only line."""
+    return float(summary.split("words/1k,")[1].split()[0])
+
+
 CASES = []
 
 
@@ -211,6 +216,95 @@ def negative_parallelism_leaves_ordinary_negations_alone():
 def negative_parallelism_does_not_fire_on_an_ordinary_negation():
     out = run("a.md", "The unit isn't started at boot, so the pool stays locked.\n")
     assert "negative parallelism" not in out, out
+
+
+@case
+def consecutive_parallelisms_are_both_reported():
+    # the gap `[^.;!?]{3,70}` excludes sentence punctuation, but the pattern's own
+    # `[.;,]` terminator let a match run into the next line, where `This` satisfied
+    # the echoed subject. The two sentences came back as one hit, and because
+    # `finditer` does not overlap, the second sentence's own instance was eaten.
+    # A run of ten, which is the case this trope exists for, scored about five.
+    out = run("a.md", "It is not just about speed, it is about clarity.\n"
+                      "This is not just a dashboard, it is a command center.\n")
+    assert "2x negative parallelism" in out, out
+
+
+@case
+def negative_parallelism_catches_the_wider_family():
+    for text in ("It is not just about speed, it is about clarity.\n",
+                 "It's less about the schema and more about the migration order.\n",
+                 "Not because anything is broken, but because the logs rotate.\n",
+                 "What looks like a caching bug is actually clock skew.\n",
+                 "This is not dissolution. Rather, it is a becoming.\n",
+                 "This isn't a caching problem, it's a data problem.\n"):
+        assert "negative parallelism" in run("a.md", text), text
+
+
+@case
+def one_sentence_counts_once_however_many_patterns_match_it():
+    # "not just about speed, it is about clarity" satisfies both the copula shape
+    # and the scalar one. Counting it twice would make the density floors mean
+    # something different for a trope with six patterns than for one with a single
+    # pattern.
+    out = run("a.md", "It is not just about speed, it is about clarity.\n")
+    assert "1x negative parallelism" in out, out
+
+
+@case
+def the_lowercase_no_x_no_y_just_z_is_found():
+    assert "Not X" in run("a.md", "No noise, no ceremony, just the diff.\n")
+
+
+@case
+def preferential_contrast_is_found():
+    for text in ("Aim for correctness rather than manual positioning.\n",
+                 "Use the filesystem API instead of the browser one.\n",
+                 "The build prioritises reproducibility over speed.\n"):
+        assert "Preferential contrast" in run("a.md", text), text
+
+
+@case
+def tailing_negation_is_found():
+    for text in ("Inclusion is decided by that human, not by CI.\n",
+                 "The options come from the selected item, no guessing.\n",
+                 "Resolve it from the tag, never a branch, never a local HEAD.\n"):
+        assert "Tailing negation" in run("a.md", text), text
+
+
+@case
+def tailing_negation_leaves_the_other_shapes_alone():
+    # `, not just X but Y` is negative parallelism and is counted there; `or not`
+    # is a question, not a correction
+    for text in ("The scanner walks the checkout, not just what ships, but all of it.\n",
+                 "Check whether or not the unit is enabled.\n"):
+        assert "Tailing negation" not in run("a.md", text), text
+
+
+@case
+def a_density_trope_needs_density_to_score():
+    # one honest "use the hash rather than the tag" is the sentence a reader needs,
+    # and putting a man page in the same band as a page of manufactured contrast on
+    # the strength of it is what the floor is for
+    filler = "The unit reads its key from the keyfile at boot. " * 100
+    sparse = run("a.md", filler + "Resolve it from the tag rather than from HEAD.\n",
+                 "--summary-only")
+    assert trope_rate(sparse) == 0.0, sparse
+    dense = run("a.md", "Prefer clarity rather than brevity. "
+                        "Read the tag instead of HEAD. "
+                        "Aim for correctness rather than speed.\n",
+                "--summary-only")
+    assert trope_rate(dense) > 0.0, dense
+
+
+@case
+def a_density_trope_is_listed_even_when_it_does_not_score():
+    # not scoring is not the same as not saying: each hit is still a rejected
+    # alternative, and the advice on it is to delete it
+    filler = "The unit reads its key from the keyfile at boot. " * 100
+    out = run("a.md", filler + "Resolve it from the tag rather than from HEAD.\n")
+    assert "Preferential contrast" in out, out
+    assert "under 2.0" in out, out
 
 
 @case

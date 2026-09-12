@@ -1,6 +1,6 @@
 ---
 name: avoid-ai-tropes
-description: Use when writing or editing any prose the user will read or publish - blog posts, essays, READMEs, docs, code comments, docstrings, commit bodies, PR and MR descriptions, app store listings, replies. Catalogues the two things that mark text as AI-written: the sentence, tone and formatting patterns (negative parallelism "it's not X, it's Y", em dashes as pauses, punchy fragments, bold-first bullets, title case headings, signposted conclusions, "it's worth noting", "serves as", promotional adjectives) and the vocabulary (plainly, quietly, genuinely, nobody, deliberately, indistinguishable, load-bearing, asymmetry, premise, and objects given human verbs - X carries Y, X buys Y, X asserts Y, X refuses to). Ships a scanner. Use it whenever the user asks to clean up, tighten, de-slop or de-AI writing, and before drafting documentation, a commit message or a PR description.
+description: Use when writing or editing any prose the user will read or publish - blog posts, essays, READMEs, docs, code comments, docstrings, commit bodies, PR and MR descriptions, app store listings, replies. Catalogues the two things that mark text as AI-written: the sentence, tone and formatting patterns (the whole contrastive family - negative parallelism "it's not X, it's Y", preferential contrast "Y rather than X", tailing negation "..., not Y" - em dashes as pauses, punchy fragments, bold-first bullets, title case headings, signposted conclusions, "it's worth noting", "serves as", promotional adjectives) and the vocabulary (plainly, quietly, genuinely, nobody, deliberately, indistinguishable, load-bearing, asymmetry, premise, and objects given human verbs - X carries Y, X buys Y, X asserts Y, X refuses to). Ships a scanner. Use it whenever the user asks to clean up, tighten, de-slop or de-AI writing, and before drafting documentation, a commit message or a PR description.
 ---
 
 # Avoid AI writing tells
@@ -11,7 +11,7 @@ vocabulary arranged in the shape of a LinkedIn post.
 
 | File | Contents | Source |
 | --- | --- | --- |
-| `tropes.md` | 48 sentence, tone and formatting patterns | [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is) |
+| `tropes.md` | 51 sentence, tone and formatting patterns | [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is), plus two local |
 | `words.tsv` | 1,000 words with their lift, and a category | [the load-bearing study](https://louisabraham.github.io/load-bearing/) |
 
 Where the vocabulary comes from, since the number is the argument. Louis Abraham
@@ -46,6 +46,15 @@ Under 3 words/1k is ordinary. Over 8 is the cluster. There is no stemming, so `b
 is absent where `buys` is present: the count is a floor. Read the file, not just the
 number.
 
+Two tropes are scored on density instead of presence. `rather than` and `..., not Y`
+are ordinary English in an instruction, and the evidence against them is a rate:
+LLMs run the contrastive family at about three times the human rate. So their hits
+are always listed, and they move the tropes/1k score only once the file clears the
+floor measured off hand-written man pages (2.0 per 1,000 words for preferential
+contrast, 1.5 for tailing negation). A `density:` line under the trope list says
+which side of the floor each one is on. Being under it is not a pass: each hit is
+still a rejected alternative, and the default is to delete it.
+
 `scripts/refresh.py` rebuilds `words.tsv` from the study, which republishes daily.
 `scripts/test_scan.py` is the scanner's suite; every case in it is a bug it once had.
 
@@ -55,7 +64,13 @@ Full entries and examples are in `tropes.md`. Read it before drafting anything l
 than a couple of sentences, and re-read the entry for any pattern you catch yourself
 reaching for.
 
-- Negative parallelism: "It's not X, it's Y." Say what the thing is.
+- The contrastive family, three entries in the catalogue and the thing to read
+  first. Negative parallelism ("It's not X, it's Y", and its degree hedge, causal
+  negation, reveal and relabelled diagnosis); preferential contrast ("Y rather than
+  X", "instead of", "X over Y"); tailing negation ("..., not Y", "..., no guessing").
+  One test settles all three: **who believes X?** If the answer is not a named
+  person, a real default, a documented prior behaviour, or the previous sentence,
+  delete the X clause and state Y.
 - Em dashes as dramatic pauses. Commas, periods, parentheses.
 - Short punchy fragments as standalone paragraphs.
 - Preamble that announces the answer instead of giving it, and counting the items
@@ -131,7 +146,9 @@ Four failure modes to avoid:
 
 **Swapping one tell for another.** `carries` to `holds`, `plainly` to `clearly`,
 an em dash to a colon in the same dramatic position. Rewrite the sentence, or delete
-the word.
+the word. The contrastive family is the worst of these, because every exit from
+"it's not X, it's Y" lands on another member of it: "Y rather than X", "Y, not X",
+"more than just X", "the real X is Y". The only exit is to state Y and stop.
 
 **Editing towards the score.** A file at 1.0 per 1,000 that no longer means what it
 meant has been edited into nonsense. The scanner finds candidates; whether each one
@@ -144,10 +161,13 @@ rewriting it in one comment leaves the prose and the code using different words 
 the same thing. Check with `git grep` before renaming, and prefer leaving the hit and
 saying why.
 
-**Trusting the scanner on what it cannot see.** It finds 19 of the 48 tropes. Stacked
+**Trusting the scanner on what it cannot see.** It finds 25 of the 51 tropes. Stacked
 premises, reasoning leak, one-point dilution, superficial analysis, synonym cycling
 and fractal summaries are properties of an argument across paragraphs, and no regex
-reaches them. A clean scan is not a clean draft.
+reaches them. Contrast has a paragraph-level form too: a list whose every bullet is
+shaped "not A, but B", a section that opens by knocking down a position no one
+stated, two paragraphs where the first sets up a naive reading so the second can
+overturn it. A clean scan is not a clean draft.
 
 ## What the list is not
 
