@@ -11,7 +11,7 @@ A deck is one `.bento.html` file. The Bento app (viewer, editor, presenter, PDF 
 <script type="application/bento+json" id="bento-doc">{ "format": "bento/slides", ... }</script>
 ```
 
-You author that JSON and splice it in. Everything else in the file stays as downloaded. The result opens locally, deploys to any static host, and the recipient needs nothing installed.
+You author that JSON and splice it in. Everything else in the file stays as downloaded. The result opens locally, deploys to any static host, and runs in any current browser with no install.
 
 ## Files shipped with this skill
 
@@ -21,34 +21,34 @@ You author that JSON and splice it in. Everything else in the file stays as down
 
 ## Inputs to ask for before authoring
 
-This skill does not invent aesthetics. A guessed aesthetic reads as generic, so get three things from the user first (ask if any are missing):
+This skill does not invent aesthetics. A guessed aesthetic reads as generic, so get three things from the user first, and ask for any that are missing:
 
-- **Feel / register.** One sentence: technical, editorial, corporate, minimalist, playful, academic.
-- **Color palette.** Explicit hex values or a description concrete enough to translate ("dark, warm, one amber accent"). One dominant color at 60–70% visual weight, one or two supporting tones, one sharp accent.
-- **Typography direction.** Serif or sans, display or utilitarian. If the user has no opinion, pick one pairing and commit.
+- The feel, in one sentence: technical, editorial, corporate, minimalist, playful, academic.
+- The color palette, as hex values or a description concrete enough to translate ("dark, warm, one amber accent"): one dominant color at 60-70% of the visual weight, one or two supporting tones, one sharp accent.
+- A typography direction: serif or sans, display or utilitarian. If the user has no opinion, pick one pairing and commit to it.
 
 Also check the source material for anything that is a number series, a comparison grid, a process, or a photo. Each of those maps to a specific bento feature (see "Map material to features").
 
 ## Workflow
 
-1. **Draft in markdown first.** One section per slide. Annotate structure and emphasis inline (`[cover]`, `[3-col]`, `[dark]`, `[chart: revenue by year]`, `[table]`, `[morph from prev]`, `**key phrase**`). No JSON yet.
-2. **Review the markdown as a deck.** Spot commonalities: five "title + three columns" slides share a layout; two "big quote + attribution" slides do too. Note which slides deserve a contrasting background, and keep that list short. Note where consecutive slides show the same thing changing: those are morph candidates.
-3. **Set up the folder.**
+1. Draft in markdown first, one section per slide. Annotate structure and emphasis inline (`[cover]`, `[3-col]`, `[dark]`, `[chart: revenue by year]`, `[table]`, `[morph from prev]`, `**key phrase**`), and write no JSON yet.
+2. Review the markdown as a deck. Five "title + three columns" slides share a layout, and so do two "big quote + attribution" slides. Mark the few slides that deserve a contrasting background. Where consecutive slides show the same thing changing, mark a morph.
+3. Set up the folder.
    ```bash
    mkdir my-deck && cd my-deck
    node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs fetch "My Deck.bento.html"
    cp ${CLAUDE_SKILL_DIR}/template/build.mjs .
    node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs fonts "Instrument Serif:400,400i" "IBM Plex Sans:400,600" > fonts.json   # only if not using system stacks
    ```
-4. **Write the generator instead of the JSON.** A fresh document omits `docId` and `collab`; the app mints both on first open. Edit `build.mjs`: define the palette, the type presets and the layout helpers first (the chassis), then instantiate each slide against them. Hand-writing element JSON for a dozen slides means a thousand lines of repeated fields and drifting styles; a generator keeps every `h2` identical and every id deterministic. For a two-slide edit to an existing deck, editing the extracted JSON directly is fine.
-5. **Build, splice, check.**
+4. Write a generator that emits the JSON. A fresh document omits `docId` and `collab`; the app mints both on first open. In `build.mjs`, define the palette, the type presets and the layout helpers first (the chassis), then instantiate each slide against them. Hand-written element JSON for a dozen slides runs to a thousand lines of repeated fields with styles that drift; a generator keeps every `h2` identical and every id deterministic. For a two-slide edit to an existing deck, editing the extracted JSON directly is fine.
+5. Build, splice, check.
    ```bash
    node build.mjs > doc.json
    node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs splice "My Deck.bento.html" doc.json
    node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs check "My Deck.bento.html" --shots shots/
    ```
-   `splice` lints offline (required fields, ids, links, asset refs, margins). `check` runs the real `window.bento.validate()` (text overflow, unknown keys, unrenderable chart options, fonts not embedded) and writes one PNG per slide. Look at every screenshot. Overflowing text, a title that wrapped to three lines, two elements crowding each other: none of it shows in JSON, all of it shows on screen. Fix and repeat until the deck is clean.
-6. **Hand over.** The user opens the file in a browser (`xdg-open`, `open`, `start`): it boots into the editor with the deck loaded. `#present` on the URL starts the show. PDF export and speaker view are in the app. For an audience copy that opens straight into the show with no editor, make a player file: `bento.mjs player deck.bento.html handout.bento.html` sets `readonly: true` and strips any collab keys. `template: true` is the other file mode: every open mints a fresh deck, for a distributable starter rather than a personal deck.
+   `splice` lints offline (required fields, ids, links, asset refs, margins, code grammars). `check` runs the real `window.bento.validate()` (text overflow, unknown keys, unrenderable chart options, fonts not embedded) and writes one PNG per slide. Look at every screenshot: overflowing text, a title that wrapped to three lines and two elements crowding each other are all invisible in the JSON and obvious on screen. Fix and repeat until the deck is clean.
+6. Hand over. The user opens the file in a browser (`xdg-open`, `open`, `start`) and it boots into the editor with the deck loaded. `#present` on the URL starts the show, and PDF export and speaker view are in the app. For an audience copy that opens straight into the show with no editor, make a player file: `bento.mjs player deck.bento.html handout.bento.html` sets `readonly: true` and strips any collab keys. `template: true` is the other file mode: every open mints a fresh deck, which suits a starter you hand out.
 
 ## Editing an existing deck
 
@@ -60,9 +60,9 @@ node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs splice deck.bento.html doc.json
 
 Without a shell (a chat session), the round trip goes through the app: the user copies the JSON out with Save, Copy document JSON, you return a full replacement document, and they paste it back with Save, Replace from JSON (undoable). In the browser console `window.bento.doc` reads and `window.bento.loadDoc(json)` writes.
 
-- **Look at `collab` before reading further.** If the document has a `collab` key with `ownerPriv`, `writerPriv` or `invite`, the file contains live-session credentials, and anyone who gets the file or its JSON can join and write. Tell the user before continuing; they may not know the deck is shared. A read-only copy (Save menu, Save read-only copy) has no keys in it. `extract` prints a warning when it sees them.
-- **Never regenerate `docId`.** It is the document's identity. Fresh decks omit it and the app mints one.
-- Read `doc.size` and `doc.theme` and reuse existing element ids where the content is the same, so edits morph instead of popping.
+- Look at `collab` before reading further. If the document has a `collab` key with `ownerPriv`, `writerPriv` or `invite`, the file contains live-session credentials, and anyone who gets the file or its JSON can join and write. Tell the user before continuing, since they may not know the deck is shared. A read-only copy (Save menu, Save read-only copy) has no keys in it, and `extract` prints a warning when it sees them.
+- Keep `docId` as it is: it is the document's identity. Fresh decks omit it and the app mints one.
+- Read `doc.size` and `doc.theme`, and reuse existing element ids where the content is the same so edits morph.
 
 ## Canvas and type scale
 
@@ -77,18 +77,18 @@ Canonical canvas is 1280×720 with 96px side margins, so the content band is x 9
 
 Title band `y:72 h:84`, content from `y:208`, bottom margin 96 leaves 416px of content height.
 
-Safe type scale at 1280×720: 18–22px body, 40–56px section titles, 76–140px display and cover. Positions are absolute pixels; the height of a text box is not knowable from the JSON, so size generously and let `check` report overflow, or call `window.bento.measure({html, w, fontSize, lineHeight})` in the open deck's console for the exact height.
+Safe type scale at 1280×720: 18–22px body, 40–56px section titles, 76–140px display and cover. Positions are absolute pixels and the JSON cannot tell you how tall a text box renders, so size generously and let `check` report overflow, or call `window.bento.measure({html, w, fontSize, lineHeight})` in the open deck's console for the exact height.
 
 ## Map material to features
 
-The format's value is that content types have dedicated elements. Bullets on every slide waste it.
+Each kind of content has a dedicated element; bullets on every slide waste them.
 
 | Material | Use |
 |---|---|
 | Numbers to compare (trend, magnitude, share) | `chart` element: bar, line, pie, scatter. Bar and line series data are plain numbers; color by series; template formatters only. |
-| Comparison, spec, pricing, feature grid | `table` element with column weights and one `style` object. Not for trends. |
+| Comparison, spec, pricing, feature grid | `table` element with column weights and one `style` object. Use a chart for trends. |
 | Consecutive slides where the same thing changes | Morph: same element `id` (or `morphId`) on both slides, `transition: "morph"` on the later one. Position, size and color tween. |
-| A detail to drill into on request | State slide: `stateOf: "<parent-id>"` plus an element `link`. Arrow keys skip it; ← returns to the parent. |
+| A detail to drill into on request | State slide: `stateOf: "<parent-id>"` plus an element `link`. Arrow keys skip it; the left arrow returns to the parent. |
 | Appendix or backup material | `hidden: true`. Skipped in the show and PDF, reachable by `link`. |
 | A headline number | Big text plus `fx: { countUp: true }`. |
 | Full-bleed photo | Image at 0,0,1280,720 with `fit: "cover"`, a scrim rect, text on top. Optional slow ken-burns. |
@@ -96,52 +96,52 @@ The format's value is that content types have dedicated elements. Bullets on eve
 | Code | `code` element with `grammarName` set: `py`, `sh`, `ts`, `rust`, `sql`, `diff` and 70-odd more (`bento.mjs grammars`). Unset means `js`, which reads `#` as an operator and an apostrophe in a comment as the start of a string. Shared ids morph code token by token between slides. |
 | Slide numbers, title, date, author | Tokens in text: `{{page}}`, `{{pages}}`, `{{title}}`, `{{author}}` from `doc.meta`. Never type these facts by hand. `{{date}}` is the day the file is opened, so type a meeting date literally. |
 
-Motion is signal, like color. Morph where the same thing carries across slides, one ambient moment on the cover, count-up on the one number that matters. When everything moves, none of it reads as emphasis.
+Motion is signal, like color: morph where one element continues across slides, one ambient moment on the cover, count-up on the one number that matters. When everything moves, none of it reads as emphasis.
 
 ## Consistency discipline
 
-- **Presets instead of per-element styling.** Every title, body block, eyebrow, stat and footnote comes from one helper in the generator. If two elements share a purpose they share a helper; if you have typed the same `fontSize`/`color`/`lineHeight` twice by hand, extract it.
-- **Same shape, same layout helper.** Four three-column slides use one `threeCol()` call each instead of four hand-laid grids. Differences live in the content.
-- **Stable ids for chrome.** Deck title, section label, page number: give them the same id on every slide so they morph in place instead of blinking. Slide ids `s01`, `s02`, ... and element ids `s03-title`, `s03-body` for slide-local content; `chrome-page`, `chrome-title` for the shared furniture.
-- **Variation must mean something.** A light background in a mostly-dark deck means "this slide is different and important" (section divider, key stat, call to action). If every slide has a unique background, none of them do.
-- **Minimize repeated chrome.** Deck title, section name, page number: pick one, or omit. Cramming brand + section + page + date onto every slide is clutter.
-- **Speaker notes on every slide.** `notes` is a required field and doubles as the talk track. Write the beat the slide lands instead of a description of the slide.
-- **Set `role`** (`title`, `subtitle`, `body`, `kicker`) on text elements so the editor's layouts can restyle the deck later without retyping.
+- Every title, body block, eyebrow, stat and footnote comes from one preset helper in the generator. Two elements with the same purpose share a helper; if you have typed the same `fontSize`/`color`/`lineHeight` twice by hand, extract it.
+- Slides with the same shape share a layout helper: four three-column slides are four `threeCol()` calls, and the differences live in the content.
+- Chrome keeps stable ids. Deck title, section label and page number get the same id on every slide so they morph in place. Use slide ids `s01`, `s02`, ..., element ids `s03-title`, `s03-body` for slide-local content, and `chrome-page`, `chrome-title` for the shared furniture.
+- A background change should mean something. A light background in a mostly-dark deck marks a slide as different and important (section divider, key stat, call to action); if every slide has its own background, none of them stand out.
+- Repeat at most one piece of chrome (deck title, section name or page number), or none. Brand, section, page and date on every slide is clutter.
+- Every slide has speaker notes. `notes` is a required field and doubles as the talk track, so write the point the slide makes, in the words you would say.
+- Set `role` (`title`, `subtitle`, `body`, `kicker`) on text elements so the editor's layouts can restyle the deck later without retyping.
 
 ## Design guardrails
 
-Universal rules that apply to any deck, regardless of feel:
+These apply to every deck:
 
-- **Colors that fit this topic.** A palette that would also work for a dentist and a crypto pitch is not chosen specifically enough. Don't default to blue.
-- **One dominant color, one accent.** Never give three or more colors equal weight. `theme.accent` seeds the chart palette, so choose it with the charts in mind.
-- **Left-align body text.** Center only titles and cover slides.
-- **Every slide needs a visual anchor.** A stat, a chart, a framed quote, a pulled phrase, a shape carrying the accent. Text-only slides are forgettable.
-- **Strong size contrast on titles.** 48px+ titles over 18–22px body. When they're close in size, the hierarchy collapses.
-- **Never an accent line under a title.** It's a hallmark of generated slide filler. Use whitespace or a background shift instead.
-- **Commit to one motif.** A repeated element (rule color, shape, chrome pattern) on every slide instead of scattered across a few.
-- **Breathing room.** Keep the 96px margins. Don't fill every pixel.
-- **Contrast.** Shapes and text must read against the slide background they sit on, including scrims over photos.
+- Pick colors for this topic. A palette that would suit a dentist and a crypto pitch equally is too generic, and blue is the default to avoid.
+- Give one color dominance and one the accent role; three or more colors at equal weight read as noise. `theme.accent` seeds the chart palette, so choose it with the charts in mind.
+- Left-align body text. Center only titles and cover slides.
+- Give every slide a visual anchor: a stat, a chart, a framed quote, a pulled phrase, a shape in the accent color. Text-only slides are forgettable.
+- Keep strong size contrast: titles at 48px or more over 18–22px body. When the two are close in size, the hierarchy collapses.
+- Leave the space under a title empty. An accent line there is a hallmark of generated slide filler; use whitespace or a background shift.
+- Commit to one motif, such as a rule color, a shape or a chrome pattern, and repeat it on every slide.
+- Keep the 96px margins and leave room around elements.
+- Check contrast: shapes and text must read against the background they sit on, including scrims over photos.
 
 ## Assets
 
-- **Fonts are embedded in the file or fall back silently.** A `fontFamily` naming a face the document doesn't embed falls back to the next entry in the stack, with no warning, and it looks right on your machine because you have the font. Either embed (`bento.mjs fonts` produces `assets` + `fonts` entries; the template merges `fonts.json`) or name a system stack and mean it. Always write a full stack: `"'Fraunces', Georgia, serif"`. Two families max, three with a mono for code.
-- **Images** as data URIs in `doc.assets`, referenced `"asset:<key>"`. The file must stay self-contained. Keep photos under a few hundred KB each (resize before embedding).
-- **Icons: FontAwesome, inlined as SVG.** Paste the icon's raw SVG into a `svg` element's `markup`, or put recurring icons in `doc.assets` and reference them with `asset`. Set `fill` explicitly in the markup. One FontAwesome variant per deck (solid, regular, light); mixing weights reads as sloppy. Size the element to the local type scale.
-- **Glyph coverage.** Google Fonts latin subsets omit arrows and many symbols, so "→" in an embedded face falls back to a system font mid-line. Write the word, or draw the arrow as a `line` shape with `lineEnd: "arrow"`.
-- **Video and audio** as `media` elements. Embed only short clips as data URIs; link big files by URL with a poster. Autoplay runs only in present mode and needs `muted: true`.
+- Fonts are embedded in the file or fall back silently. A `fontFamily` naming a face the document doesn't embed falls back to the next entry in the stack with no warning, and it looks right on your machine because you have the font. Either embed (`bento.mjs fonts` produces `assets` + `fonts` entries; the template merges `fonts.json`) or name a system stack and mean it. Always write a full stack: `"'Fraunces', Georgia, serif"`. Two families max, three with a mono for code.
+- Images go in `doc.assets` as data URIs, referenced as `"asset:<key>"`, so the file stays self-contained. Resize photos to a few hundred KB each before embedding.
+- Icons are FontAwesome SVG, inlined. Paste the icon's raw SVG into a `svg` element's `markup`, or put recurring icons in `doc.assets` and reference them with `asset`. Set `fill` explicitly in the markup. Use one FontAwesome variant per deck (solid, regular or light), since mixed weights look sloppy, and size the element to the local type scale.
+- Google Fonts latin subsets omit arrows and many symbols, so "→" in an embedded face falls back to a system font mid-line. Write the word, or draw the arrow as a `line` shape with `lineEnd: "arrow"`.
+- Video and audio are `media` elements. Embed only short clips as data URIs; link big files by URL with a poster. Autoplay runs only in present mode and needs `muted: true`.
 
 ## Code highlighting
 
-The runtime tokenizes code itself, so a highlighter library is unnecessary: one injected into the page would replace the token spans that code morphs depend on. Two settings control it:
+The runtime tokenizes code itself, and code morphs depend on its token spans, so a highlighter library injected into the page would break them. Two settings control highlighting:
 
-- `grammarName` on each `code` element picks the grammar. The splice lint warns when it is missing and errors when the name is not built in (`python` is wrong, `py` is right).
-- `theme.codePalette` sets the token colours for the deck: `c` comments, `s` strings, `n` numbers, `k` keywords, `f` calls, `p` punctuation, `a` and `d` diff added and removed. Without it the defaults are tuned for a dark panel, so set it for a light one.
+- `grammarName` on each `code` element picks the grammar. The splice lint warns when it is missing and errors when the name is not built in (`py` works, `python` does not).
+- `theme.codePalette` sets the token colors for the deck: `c` comments, `s` strings, `n` numbers, `k` keywords, `f` calls, `p` punctuation, `a` and `d` diff added and removed. The defaults are tuned for a dark panel, so set it when code is on a light panel.
 
-The schema also lists `grammarAssetId`, `themeAssetId`, `grammarName` and `themeName`. In runtime 1.0.18 only `grammarName` affects rendering; the two asset ids are kept with the document's assets and nothing loads a custom grammar from them.
+The schema also lists `grammarAssetId`, `themeAssetId` and `themeName`. In runtime 1.0.18 only `grammarName` affects rendering; the two asset ids are kept with the document's assets and the renderer loads no custom grammar from them.
 
 ## Text html
 
-Text and table cells take a small inline subset: `<b>`, `<i>`, `<br>`. A `style` attribute on a `<span>` or `<b>` is dropped without a warning, so per-word colour or font changes need their own element, or `color` on a table cell.
+Text and table cells take a small inline subset: `<b>`, `<i>`, `<br>`. A `style` attribute on a `<span>` or `<b>` is dropped without a warning, so per-word color or font changes need their own element, or `color` on a table cell.
 
 ## When the guide does not cover something
 
