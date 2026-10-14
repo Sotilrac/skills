@@ -3,6 +3,7 @@
 // embed Google Fonts, and check a deck in headless Chromium (validate + shots).
 // No dependencies beyond Node 20+ and, for `check`, a Chromium binary.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { inflateRawSync } from 'node:zlib'
 import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import { resolve, join } from 'node:path'
@@ -10,6 +11,13 @@ import { pathToFileURL } from 'node:url'
 
 const RELEASE_URL = 'https://bento.page/releases/slides/Bento_Slides.bento.html'
 const BLOCK = /(<script type="application\/bento\+json" id="bento-doc">)([\s\S]*?)(<\/script>)/
+
+// Built-in grammars for a code element's grammarName, read out of the 1.0.18
+// runtime (the Ul table plus the diff/markdown special cases). Unset means "js".
+const GRAMMARS = ('js ts py rust go java sh sql c cpp csharp kotlin swift scala dart zig php ruby perl lua r julia ' +
+  'powershell haskell elixir erlang clojure ocaml fsharp json yaml toml ini xml html css graphql proto dockerfile ' +
+  'makefile asm elm nim crystal solidity hcl nix matlab fortran pascal groovy verilog vhdl latex objc scheme lisp ' +
+  'prolog ada d gleam batch awk tcl vb scss nginx jinja sparql cypher fish apex purescript odin zsh diff patch md markdown').split(' ')
 
 const usage = `usage:
   bento.mjs fetch <out.bento.html>               download the latest Bento Slides app
@@ -20,7 +28,9 @@ const usage = `usage:
                                                  write a read-only player copy (boots into the show, collab keys stripped)
   bento.mjs fonts "Family:400,600,400i" [...]    print {assets, fonts} with embedded Google Fonts woff2
   bento.mjs check <deck.bento.html> [--shots dir] [--chrome path]
-                                                 run window.bento.validate() and screenshot every slide`
+                                                 run window.bento.validate() and screenshot every slide
+  bento.mjs grammars                             list the grammarName values code elements accept
+  bento.mjs unpack <deck.bento.html> <dir>       inflate the app runtime (JS + CSS) for reading`
 
 const [cmd, ...args] = process.argv.slice(2)
 const die = (msg) => { console.error(msg); process.exit(1) }
@@ -120,6 +130,10 @@ function lint(doc) {
         if (fam && !fontFamilies.has(fam.toLowerCase()) && !/^(system-ui|sans-serif|serif|monospace|ui-|-apple|segoe|helvetica|arial|georgia|times|courier|menlo|consolas|inter$)/i.test(fam)) missingFonts.add(fam)
         if (!(el.fontFamily ?? '').includes(',')) warn(`${etag}: fontFamily has no fallback stack`)
       }
+      if (el.type === 'code') {
+        if (el.grammarName === undefined) warn(`${etag}: no grammarName, so it highlights as JavaScript (set "py", "sh", "rust", ...; see bento.mjs grammars)`)
+        else if (!GRAMMARS.includes(el.grammarName)) err(`${etag}: grammarName "${el.grammarName}" is not a built-in grammar (see bento.mjs grammars)`)
+      }
       if (el.type === 'chart') {
         for (const ser of el.option?.series ?? []) {
           if ((ser.type === 'bar' || ser.type === 'line') && (ser.data ?? []).some((d) => typeof d !== 'number')) err(`${etag}: ${ser.type} series data must be plain numbers`)
@@ -146,6 +160,34 @@ function printFindings(findings, label) {
   }
   console.error(`${label}: ${counts.error} errors, ${counts.warn} warnings, ${counts.info} info`)
   return counts.error === 0
+}
+
+// ---------- runtime unpack ----------
+// The app ships as base86-encoded raw DEFLATE in <script id="bento-rt"> and
+// "bento-rt-css". Reading it answers what the guide does not document.
+const B86 = '!#$%()*+,./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|}~'
+function b86decode(t) {
+  const v = new Int16Array(128).fill(-1)
+  for (let i = 0; i < 86; i++) v[B86.charCodeAt(i)] = i
+  const c = (j) => { const x = v[t.charCodeAt(j)]; if (x < 0) die(`base86: bad character at ${j}`); return x }
+  const n = t.length, full = (n / 5) | 0, rest = n - full * 5
+  const out = new Uint8Array(full * 4 + (rest ? rest - 1 : 0))
+  let o = 0, i = 0, x
+  const push = (val, k) => { const b = [(val / 16777216) & 255, (val >>> 16) & 255, (val >>> 8) & 255, val & 255]; for (let j = 0; j < k; j++) out[o++] = b[j] }
+  for (; i + 5 <= n; i += 5) push((((c(i) * 86 + c(i + 1)) * 86 + c(i + 2)) * 86 + c(i + 3)) * 86 + c(i + 4), 4)
+  if (rest) { x = 0; for (let k = 0; k < 5; k++) x = x * 86 + (k < rest ? c(i + k) : 85); push(x, rest - 1) }
+  return out
+}
+function unpack(file, dir) {
+  const html = readFileSync(file, 'utf8')
+  mkdirSync(dir, { recursive: true })
+  for (const [id, name] of [['bento-rt', 'bento-slides.js'], ['bento-rt-css', 'bento-slides.css']]) {
+    const m = html.match(new RegExp(`<script id="${id}"[^>]*>([\\s\\S]*?)</script>`))
+    if (!m) die(`${file}: no <script id="${id}"> block`)
+    const out = inflateRawSync(b86decode(m[1].trim()))
+    writeFileSync(join(dir, name), out)
+    console.error(`${join(dir, name)} (${(out.length / 1024).toFixed(0)} KB)`)
+  }
 }
 
 // ---------- fonts ----------
@@ -359,6 +401,16 @@ async function check(file, shotsDir, chromePath) {
       doc.readonly = true
       writeFileSync(out, html.replace(BLOCK, (_, a, __, c) => a + escapeForBlock(JSON.stringify(doc)) + c))
       console.error(`wrote ${out}: readonly player, collab stripped`)
+      break
+    }
+    case 'grammars': {
+      process.stdout.write(GRAMMARS.join(' ') + '\n')
+      break
+    }
+    case 'unpack': {
+      const [file, dir] = args
+      if (!file || !dir) die(usage)
+      unpack(file, dir)
       break
     }
     case 'fonts': {
