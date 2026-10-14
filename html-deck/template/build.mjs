@@ -33,6 +33,12 @@ const text = (id, frame, html, t) => ({
   align: t.align ?? 'left', valign: t.valign ?? 'top', lineHeight: t.lh, letterSpacing: t.ls ?? 0,
   ...(t.role ? { role: t.role } : {}), ...(t.fx ? { fx: t.fx } : {}),
 })
+// Code: always name the grammar (bento.mjs grammars); unset highlights as JavaScript.
+const MONO = "'IBM Plex Mono', Menlo, Consolas, monospace"
+const code = (id, frame, content, grammarName, size = 18) => ({
+  ...base(id, ...frame), type: 'code', content, grammarName,
+  fontSize: size, fontFamily: MONO, color: palette.ink, align: 'left', valign: 'top', lineHeight: 1.5,
+})
 const rect = (id, frame, fill, extra = {}) => ({ ...base(id, ...frame), type: 'shape', shape: 'rect', fill, stroke: 'none', strokeWidth: 0, radius: 0, ...extra })
 
 // Type presets at 1280x720. Same purpose, same preset.
@@ -95,9 +101,9 @@ const slides = [
   }),
   threeCol('s02', 'THE SHAPE', 'Three things to say', [
     { head: 'First', copy: 'One or two sentences. Left-aligned, generous line height, no more than a paragraph per column.' },
-    { head: 'Second', copy: 'Differences between columns live in the content, not the structure.' },
+    { head: 'Second', copy: 'Columns share one layout helper; only their content differs.' },
     { head: 'Third', copy: 'If a column needs more than a paragraph, split the slide in two.' },
-  ], 'Land the three beats in order; the third one is the setup for the next slide.'),
+  ], 'Make the three points in order; the third one sets up the next slide.'),
   slide('s03', {
     bg: palette.paper,   // the contrasting background, used sparingly
     notes: 'The one number. Pause on it.',
@@ -116,7 +122,12 @@ const doc = {
   title: 'Working title',
   meta: { author: '', company: '', subject: '', event: '' },
   size: { width: W, height: H },
-  theme: { background: palette.bg, color: palette.ink, accent: palette.accent, fontFamily: BODY },
+  theme: {
+    background: palette.bg, color: palette.ink, accent: palette.accent, fontFamily: BODY,
+    // Code token colors: comments, strings, numbers, keywords, calls, punctuation, diff add/remove.
+    // Retune for the panel the code is on; the runtime defaults suit a dark one.
+    codePalette: { c: '#6b7f8f', s: '#c98a3e', n: '#b0688f', k: '#5b8def', f: '#3fa9a0', p: '#7c8794', a: '#3f9142', d: '#c25a43' },
+  },
   present: { slideNumber: false, controls: false, progress: false },
   assets: { ...fontsJson.assets },
   fonts: fontsJson.fonts,

@@ -52,7 +52,7 @@ function escapeForBlock(json) {
 function warnCollab(doc) {
   const c = doc.collab
   if (c && (c.ownerPriv || c.writerPriv || c.invite || c.key)) {
-    console.error('WARNING: this deck carries live-collaboration keys (doc.collab). Anyone holding the file or its JSON can join the session. Tell the user before sharing it further; a read-only copy carries no keys.')
+    console.error('WARNING: this deck contains live-collaboration keys (doc.collab). Anyone holding the file or its JSON can join the session. Tell the user before sharing it further; a read-only copy has no keys.')
   }
 }
 
