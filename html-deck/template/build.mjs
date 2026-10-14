@@ -34,7 +34,8 @@ const text = (id, frame, html, t) => ({
   ...(t.role ? { role: t.role } : {}), ...(t.fx ? { fx: t.fx } : {}),
 })
 // Code: always name the grammar (bento.mjs grammars); unset highlights as JavaScript.
-const MONO = "'IBM Plex Mono', Menlo, Consolas, monospace"
+// System mono needs no embedding; to embed one, add e.g. "IBM Plex Mono:400" to the fonts command and name it first.
+const MONO = "ui-monospace, Menlo, Consolas, monospace"
 const code = (id, frame, content, grammarName, size = 18) => ({
   ...base(id, ...frame), type: 'code', content, grammarName,
   fontSize: size, fontFamily: MONO, color: palette.ink, align: 'left', valign: 'top', lineHeight: 1.5,
