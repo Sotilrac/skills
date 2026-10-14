@@ -1,6 +1,6 @@
 ---
 name: html-deck
-description: Build slide decks as single-file Bento presentations (.bento.html, https://bento.page). The deck is plain JSON inside the file, so you author the document, splice it in with the bundled script, and the file includes its own viewer, editor, presenter, PDF export and speaker notes. Use whenever the user wants a presentation, slides, a deck, a talk, a pitch, a keynote, or a slideshow in HTML instead of PPTX, Keynote or Google Slides, or asks to edit an existing .bento.html. Ships a CLI (fetch, extract, splice, fonts, check with real-browser validation and per-slide screenshots), a generator template, and the bento format guide.
+description: Build slide decks as single-file Bento presentations (.bento.html, https://bento.page). The deck is plain JSON inside the file, so you author the document, splice it in with the bundled script, and the file includes its own viewer, editor, presenter, PDF export and speaker notes. Use whenever the user wants a presentation, slides, a deck, a talk, a pitch, a keynote, or a slideshow in HTML instead of PPTX, Keynote or Google Slides, or asks to edit an existing .bento.html. Ships a CLI (fetch, extract, splice, fonts, check with real-browser validation and per-slide screenshots, grammars, unpack), a generator template, and the bento format guide.
 ---
 
 # HTML deck (Bento)
@@ -15,7 +15,7 @@ You author that JSON and splice it in. Everything else in the file stays as down
 
 ## Files shipped with this skill
 
-- `${CLAUDE_SKILL_DIR}/scripts/bento.mjs`: the CLI. `fetch` downloads the app, `extract` pulls the JSON out of a deck, `splice` writes it back with the right escaping and an offline lint, `fonts` embeds Google Fonts as woff2 assets, `check` opens the deck in headless Chromium, runs the runtime validator and screenshots every slide.
+- `${CLAUDE_SKILL_DIR}/scripts/bento.mjs`: the CLI. `fetch` downloads the app, `extract` pulls the JSON out of a deck, `splice` writes it back with the right escaping and an offline lint, `fonts` embeds Google Fonts as woff2 assets, `check` opens the deck in headless Chromium, runs the runtime validator and screenshots every slide (`--hidden` includes hidden slides), `grammars` lists the code grammars, `unpack` inflates the app runtime for reading.
 - `${CLAUDE_SKILL_DIR}/template/build.mjs`: a generator starter. Presets for type and color, layout helpers with the column arithmetic done, three slides. Copy it into the deck folder and edit.
 - `${CLAUDE_SKILL_DIR}/references/bento-agents.md`: the bento/slides format guide (element types, fx, morph, charts, tables, states, layout arithmetic, gotchas). Read it once before authoring; refer back for exact field names. The live copy is https://bento.page/agents.md.
 
@@ -93,7 +93,7 @@ The format's value is that content types have dedicated elements. Bullets on eve
 | A headline number | Big text plus `fx: { countUp: true }`. |
 | Full-bleed photo | Image at 0,0,1280,720 with `fit: "cover"`, a scrim rect, text on top. Optional slow ken-burns. |
 | Sequence, flow, timeline | Line or `path` shapes, connectors with `from`/`to`, or morph a highlight through the steps. |
-| Code | `code` element (content, fontSize, fontFamily, color). |
+| Code | `code` element with `grammarName` set: `py`, `sh`, `ts`, `rust`, `sql`, `diff` and 70-odd more (`bento.mjs grammars`). Unset means `js`, which reads `#` as an operator and an apostrophe in a comment as the start of a string. Shared ids morph code token by token between slides. |
 | Slide numbers, title, date, author | Tokens in text: `{{page}}`, `{{pages}}`, `{{title}}`, `{{author}}` from `doc.meta`. Never type these facts by hand. `{{date}}` is the day the file is opened, so type a meeting date literally. |
 
 Motion is signal, like color. Morph where the same thing carries across slides, one ambient moment on the cover, count-up on the one number that matters. When everything moves, none of it reads as emphasis.
@@ -130,9 +130,31 @@ Universal rules that apply to any deck, regardless of feel:
 - **Glyph coverage.** Google Fonts latin subsets omit arrows and many symbols, so "→" in an embedded face falls back to a system font mid-line. Write the word, or draw the arrow as a `line` shape with `lineEnd: "arrow"`.
 - **Video and audio** as `media` elements. Embed only short clips as data URIs; link big files by URL with a poster. Autoplay runs only in present mode and needs `muted: true`.
 
+## Code highlighting
+
+The runtime tokenizes code itself, so a highlighter library is unnecessary: one injected into the page would replace the token spans that code morphs depend on. Two settings control it:
+
+- `grammarName` on each `code` element picks the grammar. The splice lint warns when it is missing and errors when the name is not built in (`python` is wrong, `py` is right).
+- `theme.codePalette` sets the token colours for the deck: `c` comments, `s` strings, `n` numbers, `k` keywords, `f` calls, `p` punctuation, `a` and `d` diff added and removed. Without it the defaults are tuned for a dark panel, so set it for a light one.
+
+The schema also lists `grammarAssetId`, `themeAssetId`, `grammarName` and `themeName`. In runtime 1.0.18 only `grammarName` affects rendering; the two asset ids are kept with the document's assets and nothing loads a custom grammar from them.
+
+## Text html
+
+Text and table cells take a small inline subset: `<b>`, `<i>`, `<br>`. A `style` attribute on a `<span>` or `<b>` is dropped without a warning, so per-word colour or font changes need their own element, or `color` on a table cell.
+
+## When the guide does not cover something
+
+Check, in this order:
+
+1. `window.bento.schema()` in the open deck, or https://bento.page/schema/slides.json: every property each element accepts.
+2. `bento.mjs check`: `validate()` names any key the runtime ignores.
+3. `bento.mjs unpack deck.bento.html rt/` writes the app runtime as `bento-slides.js` and `bento-slides.css`. Search it for the property name to see what the renderer does with it.
+
 ## Checks before handing over
 
-- [ ] Every screenshot from `check` looked at, no overflow or crowding, `validate()` clean above `info`.
+- [ ] Every screenshot from `check` looked at (`--hidden` for appendix slides), no overflow or crowding, `validate()` clean above `info`.
+- [ ] Every `code` element has a `grammarName`.
 - [ ] Numbers that should be a chart are a chart; grids that should be a table are a table.
 - [ ] Consecutive slides about one subject share ids and `transition: "morph"`.
 - [ ] One accent, two typefaces, 96px margins, right-most x ≤ 1184.
