@@ -2,10 +2,10 @@
 // CLI for .bento.html decks: fetch the app, extract/splice the document JSON,
 // embed Google Fonts, and check a deck in headless Chromium (validate + shots).
 // No dependencies beyond Node 20+ and, for `check`, a Chromium binary.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs'
 import { inflateRawSync } from 'node:zlib'
 import { spawn } from 'node:child_process'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -27,8 +27,9 @@ const usage = `usage:
   bento.mjs player <deck.bento.html> <out.bento.html>
                                                  write a read-only player copy (boots into the show, collab keys stripped)
   bento.mjs fonts "Family:400,600,400i" [...]    print {assets, fonts} with embedded Google Fonts woff2
-  bento.mjs check <deck.bento.html> [--shots dir] [--chrome path]
+  bento.mjs check <deck.bento.html> [--shots dir] [--chrome path] [--hidden]
                                                  run window.bento.validate() and screenshot every slide
+                                                 (--hidden also shoots hidden slides, from a temp copy)
   bento.mjs grammars                             list the grammarName values code elements accept
   bento.mjs unpack <deck.bento.html> <dir>       inflate the app runtime (JS + CSS) for reading`
 
@@ -306,15 +307,21 @@ async function cdp(chrome, file, fn) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-async function check(file, shotsDir, chromePath) {
+async function check(file, shotsDir, chromePath, withHidden = false) {
   const chrome = findChrome(chromePath)
   if (!chrome) die('no Chromium found. Install chromium/google-chrome, or pass --chrome <path>, or set BENTO_CHROME.')
-  const { json } = readBlock(file)
+  const { html, json } = readBlock(file)
   if (!json) die(`${file}: the #bento-doc block is empty; splice a document first`)
   const doc = JSON.parse(json)
+  if (withHidden) {
+    // The show skips hidden slides, so render a temp copy where they are visible.
+    for (const s of doc.slides) delete s.hidden
+    file = join(tmpdir(), `bento-check-${process.pid}.bento.html`)
+    writeFileSync(file, html.replace(BLOCK, (_, a, __, c) => a + escapeForBlock(JSON.stringify(doc)) + c))
+  }
   const shown = doc.slides.filter((s) => !s.stateOf && !s.hidden)
   const url = pathToFileURL(resolve(file)).href + '#present'
-  return cdp(chrome, file, async ({ send, evaluate }) => {
+  const run = cdp(chrome, file, async ({ send, evaluate }) => {
     await send('Page.navigate', { url })
     for (let i = 0; i < 100; i++) { if (await evaluate('typeof window.bento !== "undefined" && typeof window.bento.validate === "function"')) break; await sleep(200) }
     if (!(await evaluate('typeof window.bento?.validate === "function"'))) {
@@ -343,10 +350,11 @@ async function check(file, shotsDir, chromePath) {
         writeFileSync(join(shotsDir, name), Buffer.from(shot.data, 'base64'))
         console.error(`shot ${name}`)
       }
-      console.error(`${shown.length} slide(s) → ${shotsDir} (state and hidden slides are not captured)`)
+      console.error(`${shown.length} slide(s) → ${shotsDir} (state slides are not captured${withHidden ? '' : ', nor hidden ones without --hidden'})`)
     }
     return loud.filter((f) => f.severity === 'error').length === 0
   })
+  return withHidden ? run.finally(() => rmSync(file, { force: true })) : run
 }
 
 // ---------- main ----------
@@ -422,7 +430,7 @@ async function check(file, shotsDir, chromePath) {
       const file = args[0] ?? die(usage)
       const shots = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null
       const chrome = args.includes('--chrome') ? args[args.indexOf('--chrome') + 1] : null
-      process.exit((await check(file, shots, chrome)) ? 0 : 1)
+      process.exit((await check(file, shots, chrome, args.includes('--hidden'))) ? 0 : 1)
     }
     default:
       die(usage)
