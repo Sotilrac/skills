@@ -5,7 +5,7 @@ common AI writing patterns. Source: [tropes.fyi](https://tropes.fyi) by [ossama.
 
 Local additions, sourced separately and marked as such in their entries:
 **Preferential contrast** and **Tailing negation**, the two shapes the contrastive
-family takes once the obvious one has been edited out.
+family takes once the obvious one has been edited out, and **Counting to one**.
 
 ---
 
@@ -177,6 +177,22 @@ Ever since we bullied models for not being able to count they have been building
 - "Five things we wish to discuss"
 - "Two joints, one beam rated for the load, one measurement and one calculation is enough to answer all four."
 - "Four reasons why this will work"
+
+---
+
+## Counting to one
+
+`new` · Word Choice · local addition
+
+"one" doing the job of "a". Compulsive counting at its smallest: the count is one, so it never reads as a tally, and it piles up unnoticed. "Apps subscribe to one signal", "one design", "one position read and one distance every 100 ms". Each instance stresses a number the reader was not wondering about.
+
+Hunt it directly: search the text for `\bone\b`, case-insensitive so sentence-initial "One" and titles are caught, then decide each hit on its own. The replacements, roughly in order of how often they fit: "a" or "an" when the number does not matter; "a single" when singleness is the point; "shared", "common" or "the same" when the meaning is that several parties use it; "just" when the point is how little; or recast the sentence ("One lock: a second dap raises an error" to "Daps are exclusive: starting one while another runs raises an error"). Keep "one" where it contrasts with another number in the same breath ("count a double tap as one gesture" can go either way; "one core, two APIs" keeps the parallel), in idioms ("from one app to the next"), and as a pronoun ("starting one while another runs"). With a person in the loop, offer each rewrite as a choice and let them keep any.
+
+**Avoid patterns like:**
+- "Apps subscribe to one signal, so a swipe means the same thing in every app."
+- "I socialized one design, built their needs in, and the copies were retired."
+- "One call or one signal from any app."
+- "One gesture service for every app"
 
 ---
 

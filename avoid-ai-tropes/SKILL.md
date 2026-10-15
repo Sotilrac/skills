@@ -11,7 +11,7 @@ vocabulary arranged in the shape of a LinkedIn post.
 
 | File | Contents | Source |
 | --- | --- | --- |
-| `tropes.md` | 51 sentence, tone and formatting patterns | [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is), plus two local |
+| `tropes.md` | 52 sentence, tone and formatting patterns | [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is), plus three local |
 | `words.tsv` | 1,000 words with their lift, and a category | [the load-bearing study](https://louisabraham.github.io/load-bearing/) |
 
 Where the vocabulary comes from, since the number is the argument. Louis Abraham
@@ -135,6 +135,10 @@ a term of art.
 **Stop counting.** `eleven`, `twelve`, `fourteen`, `sixteen`, `hundred`, and
 `Seven sections`, `Eighteen actions`, `Six apps`. A tally goes stale on the next
 commit. Give the figure because the reader needs it, or say `each` and `every`.
+The smallest case is the one to hunt for: `one` standing in for `a` ("subscribe to
+one signal"). Search for every `one`, title-case `One` included, and decide each:
+`a`, `a single`, `shared`, `just`, a recast, or keep it where it contrasts with
+another number or is a pronoun. See **Counting to one** in `tropes.md`.
 
 ## How to use both
 
@@ -161,7 +165,7 @@ rewriting it in one comment leaves the prose and the code using different words 
 the same thing. Check with `git grep` before renaming, and prefer leaving the hit and
 saying why.
 
-**Trusting the scanner on what it cannot see.** It finds 25 of the 51 tropes. Stacked
+**Trusting the scanner on what it cannot see.** It finds 25 of the 52 tropes. Stacked
 premises, reasoning leak, one-point dilution, superficial analysis, synonym cycling
 and fractal summaries are properties of an argument across paragraphs, and no regex
 reaches them. Contrast has a paragraph-level form too: a list whose every bullet is
