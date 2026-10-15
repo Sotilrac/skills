@@ -30,6 +30,9 @@ const usage = `usage:
   bento.mjs check <deck.bento.html> [--shots dir] [--chrome path] [--hidden]
                                                  run window.bento.validate() and screenshot every slide
                                                  (--hidden also shoots hidden slides, from a temp copy)
+  bento.mjs diff <old> <new> [--full]            what changed between two decks (.bento.html or doc.json):
+                                                 slides, elements and fields by id, word-level for long text;
+                                                 --full prints whole values instead of the changed span
   bento.mjs grammars                             list the grammarName values code elements accept
   bento.mjs unpack <deck.bento.html> <dir>       inflate the app runtime (JS + CSS) for reading`
 
@@ -357,6 +360,134 @@ async function check(file, shotsDir, chromePath, withHidden = false) {
   return withHidden ? run.finally(() => rmSync(file, { force: true })) : run
 }
 
+// ---------- diff ----------
+// Read a deck or a bare document JSON.
+function readDoc(file) {
+  const text = readFileSync(file, 'utf8')
+  if (/^\s*[{[]/.test(text)) return JSON.parse(text)
+  const { json } = readBlock(file)
+  if (!json) die(`${file}: the #bento-doc block is empty`)
+  return JSON.parse(json)
+}
+
+// Keys the app rewrites on every save; a change there says nothing about the content.
+const DIFF_NOISE = new Set(['modified', '$schema', 'docId', 'blobs'])
+
+// Word-level diff of two strings: each changed run as [-old-]{+new+}, with a few words
+// of context, and distant hunks joined by " … ".
+function wordDiff(x, y, full) {
+  const a = x.split(/(\s+)/), b = y.split(/(\s+)/)
+  let lo = 0
+  while (lo < a.length && lo < b.length && a[lo] === b[lo]) lo++
+  let hi = 0
+  while (hi < a.length - lo && hi < b.length - lo && a[a.length - 1 - hi] === b[b.length - 1 - hi]) hi++
+  const A = a.slice(lo, a.length - hi), B = b.slice(lo, b.length - hi)
+  const ops = a.slice(0, lo).map((t) => ['=', t])
+  if (A.length * B.length > 4e6) {
+    ops.push(...A.map((t) => ['-', t]), ...B.map((t) => ['+', t]))
+  } else {
+    // LCS table over the trimmed middle, then walk it forwards
+    const n = A.length, m = B.length, L = new Int32Array((n + 1) * (m + 1))
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      L[i * (m + 1) + j] = A[i] === B[j] ? L[(i + 1) * (m + 1) + j + 1] + 1 : Math.max(L[(i + 1) * (m + 1) + j], L[i * (m + 1) + j + 1])
+    let i = 0, j = 0
+    while (i < n || j < m) {
+      if (i < n && j < m && A[i] === B[j]) { ops.push(['=', A[i]]); i++; j++ }
+      else if (j < m && (i === n || L[i * (m + 1) + j + 1] >= L[(i + 1) * (m + 1) + j])) ops.push(['+', B[j++]])
+      else ops.push(['-', A[i++]])
+    }
+  }
+  ops.push(...a.slice(a.length - hi).map((t) => ['=', t]))
+  const ctx = full ? Infinity : 12 // tokens, whitespace included
+  let out = '', k = 0
+  while (k < ops.length) {
+    if (ops[k][0] === '=') {
+      let e = k
+      while (e < ops.length && ops[e][0] === '=') e++
+      const run = ops.slice(k, e).map((o) => o[1])
+      const first = k === 0, last = e === ops.length
+      if (first) out += (run.length > ctx ? '…' : '') + run.slice(-ctx).join('')
+      else if (last) out += run.slice(0, ctx).join('') + (run.length > ctx ? '…' : '')
+      else out += run.length > 2 * ctx ? run.slice(0, ctx).join('') + ' … ' + run.slice(-ctx).join('') : run.join('')
+      k = e
+    } else {
+      let del = '', ins = ''
+      for (;;) {
+        while (k < ops.length && ops[k][0] !== '=') ops[k][0] === '-' ? (del += ops[k++][1]) : (ins += ops[k++][1])
+        // a lone space between two changed words belongs to the change, so "a b" => "c d" reads as one hunk
+        if (k + 1 < ops.length && ops[k][0] === '=' && !ops[k][1].trim() && ops[k + 1][0] !== '=') { del += ops[k][1]; ins += ops[k++][1] } else break
+      }
+      out += (del ? `[-${del}-]` : '') + (ins ? `{+${ins}+}` : '')
+    }
+  }
+  return out
+}
+
+function diffDocs(a, b, full) {
+  const out = []
+  const show = (v) => {
+    const s = JSON.stringify(v)
+    return s === undefined ? '(none)' : !full && s.length > 300 ? s.slice(0, 300) + '…' : s
+  }
+  const isObj = (v) => v && typeof v === 'object'
+  // Recurse into objects and arrays so a table cell or one font entry reports its own path.
+  const value = (path, x, y) => {
+    if (JSON.stringify(x) === JSON.stringify(y)) return
+    if (isObj(x) && isObj(y) && Array.isArray(x) === Array.isArray(y)) {
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) value(Array.isArray(x) ? `${path}[${k}]` : `${path}.${k}`, x[k], y[k])
+    } else if (typeof x === 'string' && typeof y === 'string' && (x + y).length > 120) {
+      out.push(`${path}: ${wordDiff(x, y, full)}`)
+    } else out.push(`${path}: ${show(x)} => ${show(y)}`)
+  }
+  const fields = (where, x, y, skip = []) => {
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (!skip.includes(k)) value(`${where}.${k}`, x[k], y[k])
+  }
+
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (['slides', 'assets', 'collab'].includes(k) || DIFF_NOISE.has(k)) continue
+    value(`doc.${k}`, a[k], b[k])
+  }
+  if (!a.collab !== !b.collab) out.push(`doc.collab: ${b.collab ? 'added (live-session keys; values not shown)' : 'removed'}`)
+
+  const aa = a.assets ?? {}, ba = b.assets ?? {}
+  const added = Object.keys(ba).filter((k) => !(k in aa))
+  const removed = Object.keys(aa).filter((k) => !(k in ba))
+  const changed = Object.keys(ba).filter((k) => k in aa && aa[k] !== ba[k])
+  if (added.length) out.push(`assets added: ${added.join(', ')}`)
+  if (removed.length) out.push(`assets removed: ${removed.join(', ')}`)
+  if (changed.length) out.push(`assets changed: ${changed.join(', ')}`)
+
+  const ids = (d) => d.slides.map((s) => s.id)
+  if (ids(a).join() !== ids(b).join()) out.push(`slide order: ${ids(a).join(' ')}\n         => ${ids(b).join(' ')}`)
+  const old = new Map(a.slides.map((s) => [s.id, s]))
+  for (const s of b.slides) {
+    const o = old.get(s.id)
+    if (!o) { out.push(`[${s.id}] new slide: ${s.elements.length} element(s), ${show(s.notes)}`); continue }
+    fields(`[${s.id}] slide`, o, s, ['elements'])
+    const oe = new Map(o.elements.map((e) => [e.id, e]))
+    const ne = new Map(s.elements.map((e) => [e.id, e]))
+    const gone = o.elements.filter((e) => !ne.has(e.id))
+    const fresh = s.elements.filter((e) => !oe.has(e.id))
+    // The editor gives new elements random ids; pair an added element with a removed
+    // one of the same type and content, so a re-created element reads as an id change.
+    const same = (x, y) => x.type === y.type && JSON.stringify(x.html ?? x.content ?? x.src) === JSON.stringify(y.html ?? y.content ?? y.src)
+    for (const e of [...fresh]) {
+      const m = gone.find((g) => same(g, e))
+      if (!m) continue
+      gone.splice(gone.indexOf(m), 1); fresh.splice(fresh.indexOf(e), 1)
+      out.push(`[${s.id}] ${m.id} re-created as ${e.id}`)
+      fields(`[${s.id}] ${e.id}`, m, e, ['id'])
+    }
+    for (const e of gone) out.push(`[${s.id}] removed ${e.type} ${e.id}: ${show(e.html ?? e.content ?? e.src ?? '')}`)
+    for (const e of fresh) out.push(`[${s.id}] added ${show(e)}`)
+    const kept = (list, other) => list.filter((e) => other.has(e.id)).map((e) => e.id).join()
+    if (kept(o.elements, ne) !== kept(s.elements, oe)) out.push(`[${s.id}] element order (z) changed`)
+    for (const e of s.elements) if (oe.has(e.id)) fields(`[${s.id}] ${e.id}`, oe.get(e.id), e)
+  }
+  for (const s of a.slides) if (!b.slides.some((x) => x.id === s.id)) out.push(`[${s.id}] slide removed`)
+  return out
+}
+
 // ---------- main ----------
 ;(async () => {
   switch (cmd) {
@@ -409,6 +540,13 @@ async function check(file, shotsDir, chromePath, withHidden = false) {
       doc.readonly = true
       writeFileSync(out, html.replace(BLOCK, (_, a, __, c) => a + escapeForBlock(JSON.stringify(doc)) + c))
       console.error(`wrote ${out}: readonly player, collab stripped`)
+      break
+    }
+    case 'diff': {
+      const [x, y] = args.filter((v) => !v.startsWith('--'))
+      if (!x || !y) die(usage)
+      const lines = diffDocs(readDoc(x), readDoc(y), args.includes('--full'))
+      process.stdout.write(lines.length ? lines.join('\n') + '\n' : 'no content changes\n')
       break
     }
     case 'grammars': {

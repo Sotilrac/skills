@@ -15,7 +15,7 @@ You author that JSON and splice it in. Everything else in the file stays as down
 
 ## Files shipped with this skill
 
-- `${CLAUDE_SKILL_DIR}/scripts/bento.mjs`: the CLI. `fetch` downloads the app, `extract` pulls the JSON out of a deck, `splice` writes it back with the right escaping and an offline lint, `fonts` embeds Google Fonts as woff2 assets, `check` opens the deck in headless Chromium, runs the runtime validator and screenshots every slide (`--hidden` includes hidden slides), `grammars` lists the code grammars, `unpack` inflates the app runtime for reading.
+- `${CLAUDE_SKILL_DIR}/scripts/bento.mjs`: the CLI. `fetch` downloads the app, `extract` pulls the JSON out of a deck, `splice` writes it back with the right escaping and an offline lint, `fonts` embeds Google Fonts as woff2 assets, `check` opens the deck in headless Chromium, runs the runtime validator and screenshots every slide (`--hidden` includes hidden slides), `diff` lists what changed between two decks, `grammars` lists the code grammars, `unpack` inflates the app runtime for reading.
 - `${CLAUDE_SKILL_DIR}/template/build.mjs`: a generator starter. Presets for type and color, layout helpers with the column arithmetic done, three slides. Copy it into the deck folder and edit.
 - `${CLAUDE_SKILL_DIR}/references/bento-agents.md`: the bento/slides format guide (element types, fx, morph, charts, tables, states, layout arithmetic, gotchas). Read it once before authoring; refer back for exact field names. The live copy is https://bento.page/agents.md.
 
@@ -59,6 +59,14 @@ node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs splice deck.bento.html doc.json
 ```
 
 Without a shell (a chat session), the round trip goes through the app: the user copies the JSON out with Save, Copy document JSON, you return a full replacement document, and they paste it back with Save, Replace from JSON (undoable). In the browser console `window.bento.doc` reads and `window.bento.loadDoc(json)` writes.
+
+When the user edits a generated deck in the app and hands it back, the generator is now stale: the next build would overwrite their work. Diff their file against your last build, fold each change into the generator, rebuild, and diff again until only intended differences remain.
+
+```bash
+node ${CLAUDE_SKILL_DIR}/scripts/bento.mjs diff deck.bento.html ~/Downloads/edited.bento.html
+```
+
+Either side can be a `.bento.html` or a `doc.json`. It reports slide order, added and removed slides and elements, and every changed field by path (`[s04] s04-body.w: 820 => 1088`, `[s11] s11-table.rows[0].cells[1].html`), with long text as a word diff (`[-old-]{+new+}`). The app gives elements created in the editor random ids (`t-mv8ymd1l-nso9nm`); when one matches a removed element, the diff reports it as re-created, so you can keep your stable id. Keys the app rewrites on every save (`modified`, `docId`, `blobs`, `$schema`) are skipped, and `collab` is reported without its secrets.
 
 - Look at `collab` before reading further. If the document has a `collab` key with `ownerPriv`, `writerPriv` or `invite`, the file contains live-session credentials, and anyone who gets the file or its JSON can join and write. Tell the user before continuing, since they may not know the deck is shared. A read-only copy (Save menu, Save read-only copy) has no keys in it, and `extract` prints a warning when it sees them.
 - Keep `docId` as it is: it is the document's identity. Fresh decks omit it and the app mints one.
