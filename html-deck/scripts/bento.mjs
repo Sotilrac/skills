@@ -124,7 +124,7 @@ function lint(doc) {
         else if (el.type !== 'image' && el.type !== 'shape' && (el.x < 96 || el.x + el.w > W - 96)) info(`${etag}: outside the 96px side margins (x ${el.x}–${el.x + el.w})`)
       }
       if (typeof el.y === 'number' && typeof el.h === 'number' && (el.y + el.h > H || el.y < 0)) info(`${etag}: bleeds off the canvas vertically`)
-      if (el.link && !doc.slides.some((t) => t.id === el.link)) err(`${etag}: link → "${el.link}" is not a slide id`)
+      if (el.link && !/^https?:\/\//.test(el.link) && !doc.slides.some((t) => t.id === el.link)) err(`${etag}: link → "${el.link}" is not a slide id`)
       for (const ref of [el.src, el.poster, el.asset]) {
         if (typeof ref === 'string' && ref.startsWith('asset:') && !(ref.slice(6) in assets)) err(`${etag}: ${ref} not in doc.assets`)
       }
