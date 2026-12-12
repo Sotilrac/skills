@@ -160,7 +160,11 @@ PHRASES = [
      r"tests?|files?|are|shape|matter)\b",
      "a count goes stale on the next commit; drop it and use the plural"),
     ("Universal every",
-     r"\b(?:every\s+(?:single|last|part\s+of)|each\s+and\s+every)\b",
+     # bare `every` too, scored on density; frequency ("every 100 ms", "every
+     # other day") is left out
+     r"\b(?:each\s+and\s+)?every(?:\s+(?:single|last|part\s+of))?\b"
+     r"(?!\s+\d|\s+(?:other|few|now|time|times|second|minute|hour|day|night|week|"
+     r"month|quarter|year|run|tick|frame|cycle)s?\b)",
      "use the plural, or each or all"),
     ("Collaborative communication",
      r"\b(?:great\s+question|you(?:[’']re|\s+are)\s+absolutely\s+right|"
@@ -196,8 +200,10 @@ CASE_SENSITIVE = {"Not X. Not Y. Just Z.", "Signposted conclusion",
 # rsync, ssh, tar, systemd.unit, docker) preferential contrast tops out at 1.4 per
 # 1,000 words and tailing negation at 0.5; across this repository's generated skill
 # documents they run to 4.6 and 6.1. The floors sit above the hand-written ceiling
-# and below the generated one.
-DENSITY = {"Preferential contrast": 2.0, "Tailing negation": 1.5}
+# and below the generated one. Bare `every`, frequency excluded, runs 0.0 to 0.4 in
+# bash, git-rebase, rsync, ssh, tar, find and systemd.unit, and to 7.4 in this
+# repository's skill documents.
+DENSITY = {"Preferential contrast": 2.0, "Tailing negation": 1.5, "Universal every": 1.0}
 
 PHRASE_RE = [(name, re.compile(pat, 0 if name in CASE_SENSITIVE else re.I), note)
              for name, pat, note in PHRASES]

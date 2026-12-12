@@ -46,14 +46,15 @@ Under 3 words/1k is ordinary. Over 8 is the cluster. There is no stemming, so `b
 is absent where `buys` is present: the count is a floor. Read the file, not just the
 number.
 
-Two tropes are scored on density instead of presence. `rather than` and `..., not Y`
-are ordinary English in an instruction, and the evidence against them is a rate:
-LLMs run the contrastive family at about three times the human rate. So their hits
-are always listed, and they move the tropes/1k score only once the file clears the
-floor measured off hand-written man pages (2.0 per 1,000 words for preferential
-contrast, 1.5 for tailing negation). A `density:` line under the trope list says
-which side of the floor each one is on. Being under it is not a pass: each hit is
-still a rejected alternative, and the default is to delete it.
+Three tropes are scored on density instead of presence. `rather than`, `..., not Y`
+and `every` are ordinary English in an instruction, and the evidence against them is
+a rate: LLMs run the contrastive family at about three times the human rate, and
+this repository's skill documents use `every` up to 20 times as often as a man page.
+So their hits are always listed, and they move the tropes/1k score only once the
+file clears the floor measured off hand-written man pages (2.0 per 1,000 words for
+preferential contrast, 1.5 for tailing negation, 1.0 for `every`). A `density:` line
+under the trope list says which side of the floor each one is on. Being under it is
+not a pass: each hit is still a rejected alternative, and the default is to delete it.
 
 `scripts/refresh.py` rebuilds `words.tsv` from the study, which republishes daily.
 `scripts/test_scan.py` is the scanner's suite; every case in it is a bug it once had.

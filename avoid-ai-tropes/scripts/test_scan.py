@@ -396,9 +396,20 @@ def an_extensionless_script_is_read_by_its_shebang():
 @case
 def intensified_every_is_found_and_frequency_is_not():
     hit = run("a.md", "Each and every service restarts, down to every single worker.\n")
-    miss = run("a.md", "The collector polls the sensor every 100 ms during a run.\n")
+    miss = run("a.md", "The collector polls the sensor every 100 ms during a run,\n"
+                       "and rotates its log every other day.\n")
     assert "Universal every" in hit, hit
     assert "Universal every" not in miss, miss
+
+
+@case
+def bare_every_scores_only_on_density():
+    filler = "The collector reads the sensor and writes the value to disk. " * 120
+    once = run("a.md", filler + "Every runner takes a lock.\n", "--summary-only")
+    dense = run("a.md", "Every runner takes a lock on every host in every region.\n",
+                "--summary-only")
+    assert trope_rate(once) == 0, once
+    assert trope_rate(dense) > 0, dense
 
 
 @case
