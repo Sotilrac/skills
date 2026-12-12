@@ -159,6 +159,9 @@ PHRASES = [
      r"principles?|sections?|parts?|actions?|apps?|options?|rules?|checks?|"
      r"tests?|files?|are|shape|matter)\b",
      "a count goes stale on the next commit; use each or every"),
+    ("Universal every",
+     r"\b(?:every\s+(?:single|last|part\s+of)|each\s+and\s+every)\b",
+     "use the plural, or each or all"),
     ("Collaborative communication",
      r"\b(?:great\s+question|you(?:[’']re|\s+are)\s+absolutely\s+right|"
      r"I\s+hope\s+this\s+helps|let\s+me\s+know\s+if|happy\s+to\s+help|"

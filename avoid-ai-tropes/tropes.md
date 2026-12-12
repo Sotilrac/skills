@@ -196,6 +196,22 @@ Hunt it directly: search the text for `\bone\b`, case-insensitive so sentence-in
 
 ---
 
+## Universal "every"
+
+`new` · Word Choice · local addition
+
+"every" where a plural would do. It is rank 408 in the load-bearing study's word list, and it makes an ordinary statement about a group a claim about each member. The claim is usually unchecked, and the emphasis makes the sentence sound more sweeping than the facts behind it. "every runner asserts a lock", "a swipe means the same thing in every app", "every metric that rewards volume". The intensified forms ("every single", "each and every", "every last", "every part of") are the same habit turned up.
+
+Search for `\bevery`, which also catches "everything", "everyone" and "everywhere", and decide each hit. The replacements, roughly in order of how often they fit: drop it and use the plural ("every runner takes a lock" to "runners take a lock"); name the real scope when it matters ("every app" to "apps on the bus", or "the three apps" when the count is stable); "each" when the point is that something happens per item ("each job starts from a cold cache"); "all" when the point is totality. Keep "every" for frequency ("every 100 ms", "every other day") and where a single exception would make the sentence false and that is the point ("every request is authenticated").
+
+**Avoid patterns like:**
+- "Every runner asserts a lock, and the lock server becomes a single point of failure."
+- "a seamless experience that elevates every part of your workflow"
+- "Every single bullet point begins with a bold keyword."
+- "Apps subscribe to one signal, so a swipe means the same thing in every app."
+
+---
+
 ## Invented concept labels
 
 `rising` · Tone

@@ -394,6 +394,14 @@ def an_extensionless_script_is_read_by_its_shebang():
 
 
 @case
+def intensified_every_is_found_and_frequency_is_not():
+    hit = run("a.md", "Each and every service restarts, down to every single worker.\n")
+    miss = run("a.md", "The collector polls the sensor every 100 ms during a run.\n")
+    assert "Universal every" in hit, hit
+    assert "Universal every" not in miss, miss
+
+
+@case
 def a_file_with_no_extension_and_no_shebang_is_still_read_as_prose():
     out = run("NOTES", "the unit plainly refuses to start\n")
     assert "plainly" in out, out
