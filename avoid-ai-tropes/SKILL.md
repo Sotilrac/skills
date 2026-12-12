@@ -134,7 +134,8 @@ a term of art.
 
 **Stop counting.** `eleven`, `twelve`, `fourteen`, `sixteen`, `hundred`, and
 `Seven sections`, `Eighteen actions`, `Six apps`. A tally goes stale on the next
-commit. Give the figure because the reader needs it, or say `each` and `every`.
+commit. Give the figure because the reader needs it, or drop it and use the plural
+(not `every`, which is its own tell; see **Universal "every"** in `tropes.md`).
 The smallest case is the one to hunt for: `one` standing in for `a` ("subscribe to
 one signal"). Search for every `one`, title-case `One` included, and decide each:
 `a`, `a single`, `shared`, `just`, a recast, or keep it where it contrasts with

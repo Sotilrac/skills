@@ -158,7 +158,7 @@ PHRASES = [
      r"(?:\w+\s+){0,2}(?:reasons?|things?|ways?|constraints?|factors?|steps?|"
      r"principles?|sections?|parts?|actions?|apps?|options?|rules?|checks?|"
      r"tests?|files?|are|shape|matter)\b",
-     "a count goes stale on the next commit; use each or every"),
+     "a count goes stale on the next commit; drop it and use the plural"),
     ("Universal every",
      r"\b(?:every\s+(?:single|last|part\s+of)|each\s+and\s+every)\b",
      "use the plural, or each or all"),
