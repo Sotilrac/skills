@@ -45,6 +45,7 @@ ADVICE = {
     "coinage": "an invented compound: use words that existed before the sentence",
     "impersonal": "an invented third party: name who, or use the passive",
     "tally": "a counted-out total: give the number or drop the count",
+    "universal": "a claim about each member: use the plural, or each or all",
     "": "high-lift word from the cluster",
 }
 

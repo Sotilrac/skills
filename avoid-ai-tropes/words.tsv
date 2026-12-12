@@ -410,7 +410,7 @@
 405	7.41		demoted
 406	7.38		double-count
 407	7.38		vanishing
-408	7.36		every
+408	7.36	universal	every
 409	7.35		mid-session
 410	7.34	coinage	byte-identically
 411	7.34		flipping
@@ -997,7 +997,7 @@
 992	4.81		dispatched
 993	4.8		resumed
 994	4.8		varies
-995	4.8		everywhere
+995	4.8	universal	everywhere
 996	4.8		comes
 997	4.8		unlinked
 998	4.79		emptied

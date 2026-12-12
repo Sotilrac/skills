@@ -65,8 +65,11 @@ TALLY = """one two three four five six seven eight nine ten eleven twelve thirte
 fifteen sixteen seventeen eighteen nineteen twenty hundred fourth fifth sixth seventh
 eighth ninth tenth""".split()
 
+UNIVERSAL = "every everywhere".split()
+
 CATS = [("cut", CUT), ("cut", CUT_ADJ), ("agency", AGENCY), ("figure", FIGURE),
-        ("rhetoric", RHETORIC), ("impersonal", IMPERSONAL), ("tally", TALLY)]
+        ("rhetoric", RHETORIC), ("impersonal", IMPERSONAL), ("tally", TALLY),
+        ("universal", UNIVERSAL)]
 
 
 def category(w):
